@@ -1,0 +1,168 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.heading {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--fs-section);
+  font-weight: 600;
+}
+.badge {
+  padding: 2px var(--s-2);
+  border: 1px solid var(--c-border);
+  border-radius: 6px;
+  color: var(--c-text-2);
+  font-size: var(--fs-small);
+  font-weight: 500;
+}
+.muted {
+  color: var(--c-text-2);
+}
+/* 16:9 stage; the media never overflows narrow screens. */
+.frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius);
+  border: 1px solid var(--c-border);
+  background: #eef1ec;
+}
+.media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: contain;
+  background: #000;
+}
+.poster {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  height: 100%;
+  padding: var(--s-3);
+  text-align: center;
+  color: var(--c-text-2);
+  font-size: var(--fs-small);
+}
+.overlayBtn {
+  position: absolute;
+  right: var(--s-2);
+  bottom: var(--s-2);
+  min-height: var(--touch);
+  padding: 0 var(--s-3);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  background: var(--c-surface);
+  color: var(--c-text);
+  font: inherit;
+}
+.empty {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: var(--s-3);
+  border: 1px dashed var(--c-border);
+  border-radius: var(--radius);
+  color: var(--c-text-2);
+  font-size: var(--fs-small);
+}
+.emptyTitle {
+  color: var(--c-text);
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+}
+.list > li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s-1) var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border-top: 1px solid var(--c-border);
+}
+.list > li:first-child {
+  border-top: 0;
+}
+.itemMain {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 180px;
+}
+.itemTitle {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.itemMeta {
+  color: var(--c-text-2);
+  font-size: var(--fs-small);
+  overflow-wrap: anywhere;
+}
+.itemActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s-3);
+}
+.source {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: var(--touch);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.textBtn {
+  min-height: var(--touch);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-primary);
+  font: inherit;
+  font-size: var(--fs-small);
+  cursor: pointer;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  align-items: flex-start;
+}
+.label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  width: 100%;
+  font-size: var(--fs-small);
+  color: var(--c-text-2);
+}
+.input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--touch);
+  padding: 0 var(--s-3);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  background: var(--c-surface);
+  color: var(--c-text);
+  font: inherit;
+  font-size: 16px;
+}
+.hint {
+  color: var(--c-text-2);
+  font-size: var(--fs-small);
+}

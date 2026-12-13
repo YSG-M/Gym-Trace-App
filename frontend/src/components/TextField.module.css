@@ -1,0 +1,31 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+.label {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--c-text);
+}
+.input {
+  min-height: var(--touch);
+  width: 100%;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  background: var(--c-surface);
+  font-size: 16px; /* prevents iOS zoom on focus */
+}
+.input:focus-visible {
+  outline: none;
+  border-color: var(--c-primary);
+  box-shadow: var(--focus);
+}
+.input[aria-invalid='true'] {
+  border-color: var(--c-error);
+}
+.error {
+  font-size: var(--fs-small);
+  color: var(--c-error);
+}

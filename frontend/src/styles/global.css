@@ -1,0 +1,101 @@
+/* Design tokens (SPEC UI/UX). Components use CSS Modules + these variables. */
+:root {
+  --c-bg: #f6f7f4;
+  --c-surface: #ffffff;
+  --c-text: #202722;
+  --c-text-2: #606b63;
+  --c-border: #e1e6e0;
+  --c-primary: #285a43;
+  --c-primary-hover: #1f4836;
+  --c-success: #26734d;
+  --c-error: #b5473a;
+  --c-error-bg: #fbefed;
+  --c-chart-2: #557b93;
+
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+
+  --radius: 10px;
+  --radius-lg: 12px;
+  --touch: 44px;
+
+  --font: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  --fs-title: 24px;
+  --fs-section: 17px;
+  --fs-body: 15px;
+  --fs-small: 13px;
+
+  --content-max: 1100px;
+  --input-max: 720px;
+  --sidebar-w: 216px;
+  --bottom-nav-h: 56px;
+  --focus: 0 0 0 3px rgba(40, 90, 67, 0.35);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: var(--font);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--c-primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 2px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

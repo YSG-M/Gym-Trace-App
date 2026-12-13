@@ -1,0 +1,149 @@
+.filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+.filters > input[type='search'] {
+  grid-column: 1 / -1;
+}
+.input,
+.textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--touch);
+  padding: 0 var(--s-3);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  background: var(--c-surface);
+  color: var(--c-text);
+  font: inherit;
+  font-size: 16px;
+}
+.textarea {
+  padding: var(--s-2) var(--s-3);
+  resize: vertical;
+}
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--touch);
+}
+.check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--c-primary);
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+}
+.toolLink,
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: var(--touch);
+  font-weight: 500;
+  text-decoration: none;
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--radius);
+  background: var(--c-surface);
+}
+.list > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border-top: 1px solid var(--c-border);
+}
+.list > li:first-child {
+  border-top: 0;
+}
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.name {
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--c-text);
+  overflow-wrap: anywhere;
+}
+.meta {
+  color: var(--c-text-2);
+  font-size: var(--fs-small);
+  overflow-wrap: anywhere;
+}
+.unavailable .name {
+  color: var(--c-text-2);
+}
+.star {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch);
+  height: var(--touch);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--c-text-2);
+  cursor: pointer;
+}
+.starOn {
+  color: var(--c-warning, #b7791f);
+}
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.dl {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+}
+.dl > div {
+  display: grid;
+  grid-template-columns: 6em minmax(0, 1fr);
+  gap: var(--s-2);
+}
+.dl dt {
+  color: var(--c-text-2);
+}
+.dl dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.text {
+  margin: 0;
+  padding-left: var(--s-5, 1.25rem);
+  line-height: 1.6;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+  margin: var(--s-3) 0;
+}
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
+}

@@ -1,0 +1,15 @@
+# Security headers for static assets (Workers Static Assets). The API sets its own in the Worker (middleware.ts).
+# S04: tightened and verified online (see README "安全与发布验证").
+# S06: media-src self (private assets via /api/v1/media); frame-src = EMBED_ORIGINS in backend/src/media/urls.ts.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; media-src 'self'; frame-src https://www.youtube-nocookie.com https://player.bilibili.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000
+  Cross-Origin-Opener-Policy: same-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+
+# The service worker must always be revalidated so updates are found.
+/sw.js
+  Cache-Control: no-cache

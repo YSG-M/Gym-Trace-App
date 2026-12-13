@@ -1,0 +1,220 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+}
+.toolLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: var(--touch);
+  font-weight: 500;
+  text-decoration: none;
+}
+.link {
+  min-height: var(--touch);
+  padding: 0 var(--s-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--c-primary);
+  font-weight: 500;
+  cursor: pointer;
+}
+.link:hover {
+  background: var(--c-bg);
+}
+.link:disabled {
+  opacity: 0.5;
+}
+.dayHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-1);
+}
+.dayTools {
+  display: flex;
+  gap: var(--s-1);
+  margin-right: calc(-1 * var(--s-2));
+}
+.badge {
+  display: inline-block;
+  margin-left: var(--s-2);
+  padding: 0 var(--s-2);
+  border: 1px solid var(--c-primary);
+  border-radius: var(--radius);
+  color: var(--c-primary);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  vertical-align: middle;
+}
+.muted {
+  color: var(--c-text-2);
+  font-size: var(--fs-small);
+}
+.list {
+  list-style: none;
+  margin: var(--s-2) 0 0;
+  padding: 0;
+}
+.list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding: var(--s-2) 0;
+  border-top: 1px solid var(--c-border);
+}
+.off .exName {
+  color: var(--c-text-2);
+}
+.exMain {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.exName {
+  font-weight: 500;
+}
+.tag {
+  margin-left: var(--s-2);
+  font-size: 12px;
+  color: var(--c-text-2);
+  border: 1px solid var(--c-border);
+  border-radius: 6px;
+  padding: 0 var(--s-1);
+  font-weight: 400;
+}
+.exTools {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: var(--touch);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--c-text-2);
+  cursor: pointer;
+}
+.icon:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+.form label,
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  color: var(--c-text);
+}
+.input {
+  width: 100%;
+  min-height: var(--touch);
+  padding: 0 var(--s-3);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  background: var(--c-surface);
+  font: inherit;
+  font-size: 16px;
+}
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--touch);
+  color: var(--c-text);
+}
+.check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--c-primary);
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  font-weight: 500;
+  text-decoration: none;
+}
+.notice {
+  margin: 0;
+  color: var(--c-text-2);
+}
+.dayFoot {
+  display: flex;
+  justify-content: flex-start;
+  margin-left: calc(-1 * var(--s-2));
+}
+.dayFoot .link,
+.toolbar .link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.compact {
+  list-style: none;
+  margin: var(--s-2) 0 0;
+  padding: 0;
+}
+.compact > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding: var(--s-2) 0;
+  border-top: 1px solid var(--c-border);
+}
+.compact > li.tplItem {
+  display: block;
+}
+.tplHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.tplBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-2) 0;
+}
+.tplBody p {
+  margin: 0;
+}
+.tplDay ul {
+  margin: var(--s-1) 0 0;
+  padding-left: var(--s-4);
+}
+.tplDay li {
+  overflow-wrap: anywhere;
+}
+.off {
+  color: var(--c-text-2);
+}
+.inlineLink {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--c-primary);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.exName {
+  overflow-wrap: anywhere;
+}

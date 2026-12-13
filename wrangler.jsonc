@@ -1,0 +1,29 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "gym-trace-app",
+  "main": "./backend/src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  // One Worker serves the SPA (static assets) and /api/v1 on the same origin.
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "vars": {
+    "APP_USERNAME": "YSG",
+    "APP_TIMEZONE": "Asia/Singapore",
+    "APP_ENV": "production"
+  },
+  // APP_ENV defaults to production (Secure cookies); .dev.vars sets development locally.
+  // Secrets (never here): APP_PASSWORD, SESSION_SECRET. Local: .dev.vars. Production: wrangler secret put.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "gym-trace-app",
+      // Remote D1 created in S04 (2026-12-13, region APAC). Local dev/tests use local storage, never this one.
+      "database_id": "0e2ed930-704f-400e-8f22-8b22734e1bb6",
+      "migrations_dir": "backend/migrations"
+    }
+  ]
+}

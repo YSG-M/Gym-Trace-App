@@ -1,0 +1,246 @@
+// S05 exercise library text for the built-in exercises (original, generic coaching notes).
+// Source of truth for built-ins: changing text here needs no migration. Custom exercises keep the same
+// fields in their database row. rec = suggested [sets, min, max, restSec]; min/max are reps, or seconds
+// for timed exercises.
+
+export type LibraryEntry = {
+  nameEn: string;
+  cues: string[];
+  mistakes: string[];
+  substitutes: string[]; // exercise codes
+  rec: [number, number, number, number];
+};
+
+export const LIBRARY: Record<string, LibraryEntry> = {
+  machine_chest_press: {
+    nameEn: 'Machine Chest Press',
+    cues: ['座椅高度让把手大约对齐胸部中下缘', '肩胛轻微后收下沉，背贴靠垫', '推起时手肘略低于肩，不完全锁死', '回放时控制 2 秒左右，感受胸部拉伸'],
+    mistakes: ['耸肩、肩膀前顶', '回放过快、重量砸回配重片', '座椅太低导致主要用肩发力'],
+    substitutes: ['incline_db_press', 'push_up'],
+    rec: [3, 8, 12, 120],
+  },
+  pec_deck_fly: {
+    nameEn: 'Pec Deck Fly',
+    cues: ['把手与胸同高，手肘微屈并保持角度', '用上臂内收的感觉合拢，而不是用手推', '合拢处停顿一下再慢慢打开', '打开到胸部有拉伸感即可'],
+    mistakes: ['手肘角度不断变化，变成推的动作', '打开过大牵拉肩前侧'],
+    substitutes: ['low_to_high_cable_fly', 'machine_chest_press'],
+    rec: [3, 10, 15, 75],
+  },
+  db_lateral_raise: {
+    nameEn: 'Dumbbell Lateral Raise',
+    cues: ['身体微微前倾，手肘略弯', '想象手肘向两侧外上方带动哑铃', '抬到大约与肩同高即可', '下放慢于上抬'],
+    mistakes: ['借助身体摆动甩起', '耸肩让斜方肌代偿', '重量过大导致幅度过小'],
+    substitutes: ['db_shoulder_press'],
+    rec: [3, 12, 15, 75],
+  },
+  db_overhead_triceps_ext: {
+    nameEn: 'Dumbbell Overhead Triceps Extension',
+    cues: ['双手托住一只哑铃举过头顶，核心收紧', '上臂尽量贴近头部、保持不动', '只弯曲手肘把哑铃放到头后', '伸直时用三头发力，不靠腰后仰'],
+    mistakes: ['上臂向两侧张开', '腰椎过度后伸', '下放过快碰到后颈'],
+    substitutes: ['cable_triceps_pushdown', 'push_up'],
+    rec: [3, 10, 15, 75],
+  },
+  lat_pulldown: {
+    nameEn: 'Lat Pulldown',
+    cues: ['大腿压紧挡垫，握距略宽于肩', '先把肩胛向下沉，再屈肘下拉', '把杆拉到上胸附近，胸口迎向杆', '回放时让手臂完全伸展、背部拉长'],
+    mistakes: ['身体大幅后仰借力', '拉到颈后', '只用手臂拉、肩膀耸起'],
+    substitutes: ['pull_up', 'straight_arm_pulldown'],
+    rec: [3, 8, 12, 120],
+  },
+  seated_cable_row: {
+    nameEn: 'Seated Cable Row',
+    cues: ['脚踩踏板，膝盖微屈，躯干挺直', '先收肩胛再屈肘，把把手拉向腹部', '手肘贴近身体向后走', '回放时肩胛前伸但躯干不前扑'],
+    mistakes: ['前后摇摆躯干借力', '耸肩、只用手臂拉', '回放时含胸弓背'],
+    substitutes: ['db_one_arm_row'],
+    rec: [3, 8, 12, 120],
+  },
+  reverse_pec_deck: {
+    nameEn: 'Reverse Pec Deck',
+    cues: ['面向靠垫坐，把手与肩同高', '手臂微屈，向两侧后方打开', '想象用手肘画弧，不用手腕拉', '打开到与身体大致平行即可'],
+    mistakes: ['重量过大导致耸肩', '身体离开靠垫借力'],
+    substitutes: ['db_bent_over_reverse_fly'],
+    rec: [3, 12, 15, 75],
+  },
+  db_curl: {
+    nameEn: 'Dumbbell Curl',
+    cues: ['站直，上臂贴近身体两侧', '掌心朝前向上弯举，手肘位置不动', '顶端稍作停顿', '下放到手臂接近伸直'],
+    mistakes: ['甩腰借力', '手肘向前移动', '只做半程'],
+    substitutes: ['db_hammer_curl'],
+    rec: [3, 10, 12, 75],
+  },
+  seated_leg_press: {
+    nameEn: 'Seated Leg Press',
+    cues: ['双脚与肩同宽放在踏板中部', '下放到膝盖约 90 度或下背仍贴住靠垫', '用整个脚掌推起，膝盖与脚尖方向一致', '顶端不锁死膝盖'],
+    mistakes: ['下放过深导致骨盆卷起', '膝盖内扣', '脚跟离开踏板'],
+    substitutes: ['goblet_squat', 'db_split_squat'],
+    rec: [3, 8, 12, 150],
+  },
+  db_rdl: {
+    nameEn: 'Dumbbell Romanian Deadlift',
+    cues: ['双手持哑铃，膝盖微屈并保持角度', '臀部向后推，哑铃贴着大腿前侧下滑', '下放到大腿后侧明显拉伸、背仍保持平直', '臀部向前推回站直'],
+    mistakes: ['弓背', '下放时屈膝变成深蹲', '哑铃离身体太远'],
+    substitutes: ['glute_bridge', 'lying_leg_curl'],
+    rec: [3, 8, 12, 120],
+  },
+  lying_leg_curl: {
+    nameEn: 'Lying Leg Curl',
+    cues: ['膝盖对齐器械转轴，滚垫压在脚踝上方', '髋部贴住垫子', '屈膝把滚垫拉向臀部', '慢慢放回，不让配重片相撞'],
+    mistakes: ['髋部抬起借力', '下放过快'],
+    substitutes: ['db_rdl', 'glute_bridge'],
+    rec: [3, 10, 15, 75],
+  },
+  db_standing_calf_raise: {
+    nameEn: 'Dumbbell Standing Calf Raise',
+    cues: ['前脚掌站在台阶或稳定的高处', '脚跟慢慢下放到小腿拉伸', '尽量高地踮起，顶端停顿 1 秒', '可一手扶墙保持平衡'],
+    mistakes: ['弹振式快速上下', '屈膝借力'],
+    substitutes: [],
+    rec: [3, 12, 20, 60],
+  },
+  floor_crunch: {
+    nameEn: 'Floor Crunch',
+    cues: ['仰卧屈膝，双手轻放耳侧或胸前', '呼气时让肋骨向骨盆靠近，卷起上背', '下背保持贴地', '慢慢放回'],
+    mistakes: ['用手拉脖子', '整个身体坐起来变成仰卧起坐'],
+    substitutes: ['reverse_crunch', 'dead_bug', 'kneeling_cable_crunch'],
+    rec: [3, 12, 15, 60],
+  },
+  incline_db_press: {
+    nameEn: 'Incline Dumbbell Press',
+    cues: ['凳面调到约 30 度', '肩胛后收，双脚踩稳', '哑铃下放到上胸两侧，前臂大致垂直', '推起时两只哑铃向中间靠拢但不相撞'],
+    mistakes: ['凳面角度过高变成肩推', '手肘外展过大', '下放幅度过浅'],
+    substitutes: ['machine_chest_press', 'push_up'],
+    rec: [3, 8, 12, 120],
+  },
+  low_to_high_cable_fly: {
+    nameEn: 'Single-arm Low-to-high Cable Fly',
+    cues: ['滑轮调到低位，侧身站稳', '手臂微屈，从低处向对侧上方画弧', '顶端与下巴大约同高', '慢慢回到起点'],
+    mistakes: ['转动躯干借力', '变成弯举动作'],
+    substitutes: ['pec_deck_fly'],
+    rec: [3, 12, 15, 60],
+  },
+  cable_triceps_pushdown: {
+    nameEn: 'Cable Triceps Pushdown',
+    cues: ['上臂贴紧身体两侧', '只伸直手肘把附件向下压', '底部停顿、充分伸直', '回到手肘约 90 度'],
+    mistakes: ['身体前倾压重量', '上臂前后摆动'],
+    substitutes: ['db_overhead_triceps_ext'],
+    rec: [3, 10, 15, 75],
+  },
+  kneeling_cable_crunch: {
+    nameEn: 'Kneeling Cable Crunch',
+    cues: ['跪在高位滑轮前，双手把附件放在头两侧', '髋部位置固定', '用腹部把躯干向下卷', '慢慢回到起点'],
+    mistakes: ['坐向脚跟、用髋部下压', '用手臂拉'],
+    substitutes: ['floor_crunch', 'reverse_crunch'],
+    rec: [3, 12, 15, 60],
+  },
+  pull_up: {
+    nameEn: 'Pull-up',
+    cues: ['握距略宽于肩，身体悬垂', '先沉肩，再把胸口拉向单杠', '下巴过杆后慢慢下放', '下放到手臂接近伸直'],
+    mistakes: ['踢腿摆动借力', '只做上半程'],
+    substitutes: ['lat_pulldown'],
+    rec: [3, 5, 10, 120],
+  },
+  seated_leg_extension: {
+    nameEn: 'Seated Leg Extension',
+    cues: ['膝盖对齐器械转轴，背贴靠垫', '伸直膝盖时大腿前侧发力', '顶端停顿 1 秒', '慢慢放回'],
+    mistakes: ['甩动起落', '臀部离开座椅'],
+    substitutes: ['goblet_squat', 'db_split_squat'],
+    rec: [3, 10, 15, 75],
+  },
+  push_up: {
+    nameEn: 'Push-up',
+    cues: ['双手略宽于肩，身体从头到脚成一直线', '下放时手肘与身体约成 45 度', '胸口接近地面后推起', '太难时可把手放在凳子或台阶上'],
+    mistakes: ['塌腰或撅臀', '只做很浅的幅度'],
+    substitutes: ['machine_chest_press', 'incline_db_press'],
+    rec: [3, 8, 15, 90],
+  },
+  db_shoulder_press: {
+    nameEn: 'Dumbbell Shoulder Press',
+    cues: ['坐姿或站姿，核心收紧', '哑铃从肩旁开始，前臂大致垂直', '向上推到手臂接近伸直', '下放到耳朵附近高度'],
+    mistakes: ['腰部后仰', '哑铃向前漂移', '下放幅度过浅'],
+    substitutes: ['db_lateral_raise', 'machine_chest_press'],
+    rec: [3, 8, 12, 120],
+  },
+  db_hammer_curl: {
+    nameEn: 'Dumbbell Hammer Curl',
+    cues: ['掌心相对握哑铃', '上臂贴近身体，手肘不动', '弯举到前臂接近竖直', '慢慢放下'],
+    mistakes: ['甩动身体', '手腕弯曲'],
+    substitutes: ['db_curl'],
+    rec: [3, 10, 15, 75],
+  },
+  db_one_arm_row: {
+    nameEn: 'One-arm Dumbbell Row',
+    cues: ['一手扶稳定物（凳子或哑铃架），背部平直', '手肘贴近身体，把哑铃拉向髋部', '顶端收紧背部，不转动躯干', '两侧分别记录，次数为每侧'],
+    mistakes: ['躯干转动借力', '耸肩把哑铃拉向胸口'],
+    substitutes: ['seated_cable_row'],
+    rec: [3, 8, 12, 90],
+  },
+  db_shrug: {
+    nameEn: 'Dumbbell Shrug',
+    cues: ['双手持哑铃自然下垂', '肩膀垂直向上耸向耳朵', '顶端停顿 1 秒', '慢慢放下'],
+    mistakes: ['转肩画圈', '屈肘拉起'],
+    substitutes: [],
+    rec: [3, 10, 15, 60],
+  },
+  db_bent_over_reverse_fly: {
+    nameEn: 'Bent-over Dumbbell Reverse Fly',
+    cues: ['屈髋前倾到躯干接近水平，背部平直', '手臂微屈，向两侧打开', '用肩后侧发力，不夹紧肩胛到底', '慢慢放回'],
+    mistakes: ['身体抬起借力', '重量过大变成划船'],
+    substitutes: ['reverse_pec_deck'],
+    rec: [3, 12, 15, 60],
+  },
+  goblet_squat: {
+    nameEn: 'Goblet Squat',
+    cues: ['双手竖握一只哑铃贴在胸前', '双脚略宽于肩，脚尖微外展', '向下蹲时膝盖跟随脚尖方向', '躯干保持挺直，脚跟不离地'],
+    mistakes: ['膝盖内扣', '脚跟抬起', '弓背前倾'],
+    substitutes: ['seated_leg_press', 'db_split_squat'],
+    rec: [3, 8, 12, 90],
+  },
+  db_split_squat: {
+    nameEn: 'Dumbbell Split Squat',
+    cues: ['前后分腿站立，双手持哑铃', '身体垂直下降，后膝接近地面', '前脚整个脚掌发力站起', '两侧分别记录，次数为每侧'],
+    mistakes: ['步幅过窄导致膝盖前顶', '身体左右晃动'],
+    substitutes: ['goblet_squat', 'seated_leg_press'],
+    rec: [2, 8, 12, 90],
+  },
+  glute_bridge: {
+    nameEn: 'Glute Bridge',
+    cues: ['仰卧屈膝，脚跟靠近臀部', '收紧腹部，用臀部把髋向上推', '顶端身体从肩到膝成一直线，停顿 1 秒', '可在髋部放哑铃加重'],
+    mistakes: ['用腰部过度后伸代替臀部发力', '脚离臀部太远'],
+    substitutes: ['db_rdl'],
+    rec: [3, 10, 15, 60],
+  },
+  plank: {
+    nameEn: 'Plank',
+    cues: ['前臂撑地，手肘在肩正下方', '身体从头到脚跟成一直线', '收紧腹部和臀部，正常呼吸', '记录实际坚持的秒数'],
+    mistakes: ['塌腰', '臀部抬得过高', '憋气'],
+    substitutes: ['dead_bug'],
+    rec: [3, 30, 60, 60],
+  },
+  dead_bug: {
+    nameEn: 'Dead Bug',
+    cues: ['仰卧，手臂朝天、屈髋屈膝 90 度', '下背轻贴地面', '对侧手脚同时慢慢伸展再收回', '左右交替，次数为每侧'],
+    mistakes: ['下背离地拱起', '动作太快'],
+    substitutes: ['plank', 'floor_crunch'],
+    rec: [3, 8, 12, 60],
+  },
+  reverse_crunch: {
+    nameEn: 'Reverse Crunch',
+    cues: ['仰卧，双手放身体两侧，屈膝抬腿', '用腹部把骨盆卷离地面', '慢慢放下，不让腿砸地', '动作幅度小而可控'],
+    mistakes: ['甩腿借惯性', '只是在抬腿而骨盆不动'],
+    substitutes: ['floor_crunch', 'hanging_knee_raise'],
+    rec: [3, 12, 15, 60],
+  },
+  hanging_knee_raise: {
+    nameEn: 'Hanging Knee Raise',
+    cues: ['双手悬挂在单杠上，肩膀下沉', '收腹把膝盖抬向胸口', '顶端骨盆轻微后卷', '慢慢放下，避免前后摆动'],
+    mistakes: ['身体前后荡', '只抬腿不卷骨盆'],
+    substitutes: ['reverse_crunch'],
+    rec: [3, 8, 15, 75],
+  },
+  straight_arm_pulldown: {
+    nameEn: 'Straight-arm Pulldown',
+    cues: ['站在高位滑轮前，双手握直杆', '手臂微屈并保持，身体略前倾', '把杆压向大腿，感受背阔发力', '慢慢回到头前上方'],
+    mistakes: ['屈肘变成三头下压', '身体大幅前后摆'],
+    substitutes: ['lat_pulldown'],
+    rec: [3, 12, 15, 60],
+  },
+};

@@ -1,0 +1,8 @@
+# Copy to .dev.vars (git-ignored) for local development, then fill in your own values.
+# Never commit real values. Production uses `npx wrangler secret put <NAME>` instead.
+APP_ENV=development
+# Your login password (choose one; there is no default).
+APP_PASSWORD=
+# At least 32 random characters, e.g. output of:
+#   node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+SESSION_SECRET=

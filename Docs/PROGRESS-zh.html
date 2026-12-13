@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>项目进度</title>
+<!--
+  怎么更新（给主会话和子 agent）：
+  只改下面 <script> 里的 UPDATED、ITEMS、ISSUES、LOG 这几个数据，页面会自己算进度、排版。
+  status 只能用：done（完成并已提交）、review（做完等提交）、doing（正在做）、todo（没开始）、
+  wait（在等别人）、ask（等维护者决定）。commit 在维护者提交前留空 ""，提交后补上。
+  每完成一项：改 status / date / verify，在 LOG 最前面加一行。文件保持 UTF-8 + LF。
+-->
+<style>
+:root{
+  --bg:#f7f7f5; --card:#ffffff; --ink:#1d1d1b; --muted:#6b6b66; --line:#d9d9d3;
+  --done:#1f8a5b; --done-bg:#e6f4ec; --review:#2b6cb0; --review-bg:#e5effa;
+  --doing:#b7791f; --doing-bg:#fbf1dc; --todo:#8a8a84; --todo-bg:#efefeb;
+  --wait:#6a5acd; --wait-bg:#ecebfa; --ask:#c0392b; --ask-bg:#fbe7e4;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#161615; --card:#201f1d; --ink:#ecebe6; --muted:#a3a29b; --line:#3a3936;
+    --done:#5fcf97; --done-bg:#17352a; --review:#7fb2ea; --review-bg:#1b2c40;
+    --doing:#e8b360; --doing-bg:#3a2e17; --todo:#9a9993; --todo-bg:#2a2927;
+    --wait:#a99cf0; --wait-bg:#2a2745; --ask:#f08a7d; --ask-bg:#3d1f1b;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#161615; --card:#201f1d; --ink:#ecebe6; --muted:#a3a29b; --line:#3a3936;
+  --done:#5fcf97; --done-bg:#17352a; --review:#7fb2ea; --review-bg:#1b2c40;
+  --doing:#e8b360; --doing-bg:#3a2e17; --todo:#9a9993; --todo-bg:#2a2927;
+  --wait:#a99cf0; --wait-bg:#2a2745; --ask:#f08a7d; --ask-bg:#3d1f1b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:26px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 22px}
+h2{font-size:19px;margin:38px 0 8px}
+.lead{color:var(--muted);margin:0 0 12px}
+a{color:var(--review)}
+code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.92em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+
+/* top summary */
+.top{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+@media (max-width:760px){.top{grid-template-columns:1fr}}
+.big{font-size:34px;font-weight:700;line-height:1.1}
+.big small{font-size:15px;color:var(--muted);font-weight:400;margin-left:6px}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--todo-bg);margin:12px 0 10px}
+.bar span{display:block;height:100%}
+.counts{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13px;color:var(--muted)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:0}
+.now b{display:block;margin-bottom:4px}
+.now p{margin:4px 0;font-size:14px}
+
+/* needs you */
+.needs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.need{border:1.5px solid var(--ask);background:var(--ask-bg);border-radius:12px;padding:12px 14px}
+.need.rv{border-color:var(--review);background:var(--review-bg)}
+.need .k{font-size:12px;font-weight:700;letter-spacing:.04em}
+.need.rv .k{color:var(--review)} .need .k{color:var(--ask)}
+.need .t{font-weight:600;margin:2px 0 4px}
+.need .d{font-size:13.5px}
+
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+@media (max-width:760px){.pipe{grid-template-columns:repeat(2,1fr)}}
+.stg{border-radius:10px;padding:10px;border:1.5px solid;min-width:0}
+.stg b{display:block;font-size:17px}
+.stg .t{font-size:13px;font-weight:600}
+.stg .s{font-size:12px;margin-top:4px}
+
+/* table */
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+.tbl td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td.n{color:var(--muted);width:32px}
+.tbl td.c,.tbl td.dt{white-space:nowrap;font-size:13px;color:var(--muted)}
+.tbl .hint{display:block;font-size:12.5px;color:var(--muted)}
+.wrap{overflow-x:auto}
+@media (max-width:640px){.tbl td.c,.tbl th.c{display:none}}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:1px 9px;border-radius:999px;border:1.5px solid;white-space:nowrap}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.filters button{font:inherit;font-size:13px;padding:3px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.filters button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* details */
+details{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--todo);border-radius:10px;margin:0 0 10px}
+details>summary{cursor:pointer;padding:11px 14px;list-style:none;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+details>summary::-webkit-details-marker{display:none}
+details>summary .h{font-weight:600}
+details>summary .m{font-size:13px;color:var(--muted);margin-left:auto}
+details .body{padding:0 16px 12px 16px;font-size:14px}
+details .body ul{margin:4px 0;padding-left:20px}
+details .body li{margin:3px 0}
+.vf{margin-top:8px;font-size:13px;padding:6px 10px;border-radius:8px;background:var(--done-bg)}
+.vf.none{background:var(--todo-bg);color:var(--muted)}
+
+.issues li{margin:4px 0}
+.log{font-size:14px;margin:0;padding-left:0;list-style:none}
+.log li{padding:6px 0;border-bottom:1px dashed var(--line)}
+.log li b{display:inline-block;min-width:96px;color:var(--muted);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 0}
+</style>
+</head>
+<body>
+<main>
+<h1>项目名：进度</h1>
+<p class="sub">分支 <code>main</code> · 最后更新 <b id="updated"></b> · 计划 <a href="PLAN.md">PLAN</a></p>
+
+<div class="top">
+  <div class="card">
+    <div class="big" id="pct"></div>
+    <div class="bar" id="bar"></div>
+    <div class="counts" id="counts"></div>
+  </div>
+  <div class="card now" id="now"></div>
+</div>
+
+<h2>要你做的</h2>
+<p class="lead">红色要你决定，蓝色要你提交或测试。</p>
+<div class="needs" id="needs"></div>
+
+<h2>主要步骤</h2>
+<p class="lead">一句话写出步骤顺序。</p>
+<div class="pipe" id="pipe"></div>
+
+<h2>全部事项</h2>
+<div class="filters" id="filters"></div>
+<div class="card wrap"><table class="tbl"><thead><tr><th>#</th><th>事项</th><th>状态</th><th class="c">提交</th><th>日期</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="legend" id="legend"></div>
+
+<h2>每一项的内容</h2>
+<p class="lead">点开看做了什么 / 要做什么，以及验证结果。</p>
+<div id="details"></div>
+
+<h2>已知的小问题</h2>
+<div class="card"><ul class="issues" id="issues"></ul></div>
+
+<h2>更新记录</h2>
+<div class="card"><ul class="log" id="log"></ul></div>
+</main>
+
+<script>
+/* ======== 数据：更新时只改这里 ======== */
+const UPDATED = "2026-12-13";
+const NOW_TEXT = [
+  "<b>现在在哪</b>",
+  "<p>S00–S06 完成并已部署到 workers.dev。</p>",
+  "<p>下一步：你在手机上试用，并提交所有改动；S07 等你说开始。</p>",
+  "<p>外部在等：无。可选：启用 R2 才能放本地教学视频。</p>"
+].join("");
+const ITEMS = [
+  {n:0, title:"建仓库", hint:"Initial commit", status:"done", commit:"de249ee", date:"2026-12-13",
+   body:"<ul><li>README、LICENSE（MIT）、.gitattributes。</li></ul>",
+   verify:"git log → de249ee"},
+  {n:1, title:"Cloudflare 开发环境", hint:"Wrangler + .gitignore + README", status:"review", commit:"", date:"2026-12-13",
+   need:"看 package.json、package-lock.json、.gitignore、README.md，没问题就提交",
+   body:"<ul><li>Wrangler 4.173.1 装为项目 devDependency；.gitignore 排除 node_modules、.wrangler、.dev.vars、dist；README 写了登录、开发、部署、排错。</li></ul>",
+   verify:"npx wrangler --version → 4.173.1"},
+  {n:2, title:"登录 Cloudflare", hint:"OAuth", status:"done", commit:"无需提交", date:"2026-12-13",
+   body:"<ul><li>登录凭据存在用户目录，其他项目共用。</li></ul>",
+   verify:"npx wrangler whoami → 已登录"},
+  {n:3, title:"架构适配 Cloudflare", hint:"SPEC.md 新增一节", status:"review", commit:"", date:"2026-12-13",
+   need:"看 Docs/Project Architecture Design/SPEC.md 末尾「Cloudflare 适配」一节，和设计文档一起提交",
+   body:"<ul><li>你选了：后端改为 TS（Hono + Zod + Drizzle + D1），前端照 SPEC；密码放 Cloudflare Secret（APP_PASSWORD），账号 YSG。</li><li>Docker/Caddy 换成 Worker 同源服务 + workers.dev 自带 HTTPS；备份用 D1 导出 + Time Travel。</li><li>R2 账号未启用：S06 本地视频素材部分先标阻塞，外链照做。</li></ul>"},
+  {n:4, title:"S00 工程骨架与登录", stage:"S00", status:"review", commit:"", date:"2026-12-13",
+   body:"<ul><li>React+Vite 前端、Hono Worker、D1 迁移、登录/注销/session/CSRF/限速、UI 基础壳。</li></ul>",
+   need:"本机试用：复制 .dev.vars.example 为 .dev.vars 填密码，npm run db:migrate:local，npm run dev 打开 localhost:5173 登录；看 backend/、frontend/、wrangler.jsonc、package.json、README.md、PROGRESS.md，没问题就提交（不要提交 .dev.vars）",
+   verify:"npm run typecheck → 通过；npm test → 19/19 通过；npm run build → 通过；npm run test:e2e → Playwright 8/8 通过（登录流程 + 320–1280 六种宽度无横向滚动）；手动：迁移可重复执行、npm run dev 登录 200/错误密码 401/跨源 403、重启后账号仍在"},
+  {n:5, title:"S01 PPL 力量训练与记录", stage:"S01", status:"review", commit:"", date:"2026-12-13",
+   body:"<ul><li>器械、默认推拉腿计划、逐组记录、草稿（IndexedDB）、组间计时、历史。</li></ul>",
+   need:"本机试用：npm run db:migrate:local（应用 0001 迁移）后 npm run dev，手机宽度下：计划→器械设置把推胸机改成 kg → 首页开始推日 → 记一组 30kg×10 → 结束 → 历史里查看；看 backend/src/training、backend/src/routes/training.ts、backend/migrations/0001_s01_training.sql、frontend/src、tests/e2e/workout.spec.ts、README.md、PROGRESS.md，没问题就提交",
+   verify:"npm run check → typecheck 通过、Vitest 32/32、build 通过；npm run test:e2e → Playwright 14/14（390px 门槛：30kg×10、计时、加组、在线刷新恢复、断网录入重连同步、部分完成询问推进、重复 finish 不再推进、上次回填不自动完成、409 冲突、注销前提示）；db:migrate:local 两次（第二次无迁移）"},
+  {n:6, title:"S02 有氧", stage:"S02", status:"review", commit:"", date:"2026-12-13",
+   body:"<ul><li>推拉日后 30 分钟有氧建议、独立有氧记录、计时、日历联动。</li></ul>",
+   need:"本机试用：npm run db:migrate:local（应用 0002 迁移）后 npm run dev，手机宽度下：完成一次推日或拉日 → 总结后点「开始有氧 30:00」→ 开始计时/暂停/结束计时 → 填距离 → 完成并保存 → 历史日历看实心点（力量）与空心圈（有氧）；也试一次「跳过」和腿日手动补录。看 backend/src/cardio、backend/src/routes/cardio.ts、backend/migrations/0002_s02_cardio.sql、frontend/src、tests/e2e/cardio.spec.ts、README.md、PROGRESS.md，没问题就提交",
+   verify:"npm run typecheck → 通过；Vitest 44/44；S02 门槛 e2e --repeat-each 5 → 5/5；npm run test:e2e 连续两次 → 20/20；npm run db:migrate:local 两次 → 应用 0002 / 无需迁移"},
+  {n:7, title:"S03 进步图表与 PR", stage:"S03", status:"review", commit:"", date:"2026-12-13",
+   body:"<ul><li>力量/有氧趋势、PR、周统计。</li></ul>",
+   need:"本机试用：npm install（新增依赖 recharts 3.11.1），npm run db:migrate:local（应用 0003 迁移）后 npm run dev，手机宽度下：完成或补录几次训练和有氧 → 底部「进步」看力量曲线（切换最大重量/同次数/训练量/估算1RM、点数据点看详情）、有氧速度与总览柱图 → 「设为首页关注动作」后回首页看本周统计和迷你曲线。看 backend/src/analytics、backend/src/routes/analytics.ts、backend/migrations/0003_s03_analytics.sql、frontend/src/pages/ProgressPage.tsx、frontend/src/components/charts、tests/e2e/progress.spec.ts、README.md、PROGRESS.md，没问题就提交",
+   verify:"npm run check → 类型检查通过、Vitest 64/64、构建通过；npm run test:e2e 连续两次 → 27/27、27/27；db:migrate:local 两次 → 第二次无迁移"},
+  {n:8, title:"S04 备份、PWA、部署", stage:"S04", status:"review", commit:"", date:"2026-12-13",
+   body:"<ul><li>导出/恢复、PWA 离线壳、安全头，部署到 workers.dev，生产密码交给你。</li></ul>",
+   need:"① 主会话设置 APP_PASSWORD 后线上登录验收，新建一条记录、重新 npm run deploy 后确认记录仍在；② 手机实机（iPhone Safari / Android Chrome）：登录、添加到主屏幕、断网后从主屏幕打开继续已有草稿、联网后同步；③ 本机试用：npm run db:migrate:local（应用 0004）后 npm run dev，设置 → 数据与备份：下载完整备份、下载 CSV、选择备份文件恢复；④ 看 backend/src/backup、backend/src/routes/backup.ts、backend/migrations/0004_s04_backup.sql、frontend/src（DataPage、pwa、auth 离线模式）、frontend/sw-template.js、scripts/deploy.mjs、scripts/d1-backup.mjs、wrangler.jsonc（真实 D1 id）、tests/e2e/release.spec.ts、README.md、PROGRESS.md，没问题就提交（不要提交 .dev.vars 和备份文件）",
+   verify:"npm run check → typecheck 通过、Vitest 75/75、build 通过；npm run test:e2e 连续两次 → 29/29、29/29；npm run db:migrate:local 两次（第二次无迁移）；运维备份导出 → 隔离库校验行数一致、外键错误 0；线上：health 200、安全头齐全、匿名 401、跨源 403、未设密码登录 503、HTTP→HTTPS 308、/.dev.vars 不泄露、手机视口打开 HTTPS 页面 SW 激活无 CSP 报错"},
+  {n:9, title:"S05 其他计划与动作库", stage:"S05", status:"review", commit:"", date:"2026-12-13",
+   body:"<ul><li>全身/上下肢等计划模板、自定义动作。</li></ul>",
+   need:"本机试用：npm run db:migrate:local（应用 0005）后 npm run dev，手机宽度下：计划 → 计划模板「详情」→ 复制「全身 A/B」→ 设置全身 A 的有氧、添加平板支撑、调整日顺序 → 设为当前计划 → 首页开始训练，平板支撑按秒记录 → 历史查看；底部「动作」搜索/筛选/收藏，新建并归档一个自定义动作。看 backend/src/training（templates.ts、library.ts、plans.ts）、backend/src/routes/training.ts、backend/migrations/0005_s05_plans_library.sql、backend/src/backup（备份升到 v2）、frontend/src/pages/PlanPage.tsx、ExercisesPage.tsx、tests/e2e/plans.spec.ts、backend/test/plans.test.ts、README.md、PROGRESS.md，没问题就提交；主会话部署前先 npm run db:migrate:remote",
+   verify:"npm run check → typecheck 通过、Vitest 87/87、build 通过；npm run test:e2e 连续两次 → 34/34、34/34；npm run db:migrate:local 两次 → 应用 0005 / 无待应用"},
+  {n:10, title:"S06 教学媒体与博主收藏", stage:"S06", status:"review", commit:"", date:"2026-12-13",
+   body:"<ul><li>外链/嵌入教学、两位博主收藏；本地视频等 R2 启用。</li></ul>",
+   need:"本机试用：npm run db:migrate:local（应用 0006）后 npm run dev，手机宽度下：动作 → 上斜哑铃卧推详情看「教学」区（M&S 原站页，页面已检查）→ 任一动作详情添加一个 YouTube 链接，点「播放」后才加载；添加抖音链接只能在原站打开 → 动作库工具栏「博主收藏」：两位博主并列，添加视频链接（标签、笔记、关联动作）→ 复制为计划 → 训练中点动作名旁「教学」再「返回训练」，草稿不变。注意：本地视频/GIF 需要 R2，生产账号未启用 R2（启用步骤见 README「Local teaching files」）。看 backend/src/media、backend/src/routes/media.ts、backend/migrations/0006_s06_media_creators.sql、backend/src/backup（升到 v3）、frontend/src/components/Teaching.tsx、frontend/src/pages/CollectionsPage.tsx、scripts/media-register.mjs、tests/e2e/media.spec.ts、backend/test/media.test.ts、README.md、PROGRESS.md，没问题就提交；主会话部署前先 npm run db:migrate:remote",
+   verify:"npm run check → typecheck 通过、Vitest 97/97（新增 S06 10）、build 通过；npm run test:e2e 连续两次 → 39/39、39/39（新增 S06 5）；npm run db:migrate:local 两次 → 应用 0006，再次 No migrations to apply"},
+  {n:11, title:"S07 双进阶建议与身体数据", stage:"S07", status:"wait", commit:"", date:"2026-12-13",
+   body:"<ul><li>保守的加重建议、体重等身体数据。</li></ul>",
+   waitOn:"你：说开始再做"}
+];
+const ISSUES = ["Cloudflare 账号未启用 R2：S06 本地教学视频素材暂不能做（外链不受影响）。"];
+const LOG = [
+  ["2026-12-13", "S06 复查通过（接口 97/97、端到端 39/39）并部署上线；部署前备份了线上库。按你的要求 S07 暂不做。"],
+  ["2026-12-13", "S06 完成待审：动作详情新增 16:9 教学区（本地授权视频原生播放、GIF 手动显示/隐藏、YouTube/B站点击后才加载、其他外链在原站打开、无素材显示「教学待补」），每条来源标明真实状态（用户提供未核实/页面已检查/已授权素材）；训练中可看教学且不丢草稿；新增「博主收藏」页（两位博主同等并列、收藏视频链接、标签笔记、关联动作、复制为可编辑计划）；恶意链接、XSS、路径穿越均被拒；备份升到 v3（不含视频文件）。全部测试通过，未部署。生产本地视频需先在 Cloudflare 启用 R2（当前阻塞，不影响其他功能）。请按第 10 项说明试用后提交。"],
+  ["2026-12-13", "S05 完成待审：新增 4 个计划模板（全身 A/B、上下肢四分化、五分化、快速训练），可复制、编辑（训练日有氧、增删排序训练日与动作）、切换，默认推拉腿不变；切换计划不改历史、不误推进；有氧建议在开始训练时记入那次训练；新增「动作」页（33 个动作含要点/错误/替代/建议、搜索筛选收藏、自定义动作与归档、个人记录），平板支撑等计时动作按秒记录且不计训练量；备份升到 v2 并兼容旧备份。全部测试通过，未部署。请按第 9 项说明试用后提交。"],
+  ["2026-12-13", "S04 完成待审：设置里新增「数据与备份」（完整 JSON 备份、力量/有氧 CSV、整库恢复含预检数量对比与二次确认、恢复前自动保存恢复点、失败整体回滚、其他设备旧数据写入被拒）；可安装到主屏幕，断网能打开并继续本机已有草稿，联网后核对账号再同步；新版本只在主界面提示、点了才更新。已创建线上数据库并部署到 workers.dev，HTTPS 与安全检查通过；登录密码尚未设置（由主会话设置）。请按第 8 项说明验收：线上登录、手机实机测试，然后提交。"],
+  ["2026-12-13", "S03 完成待审：新增「进步」页（力量曲线：最大重量/同次数/训练量/估算1RM、个人纪录与基线变化；有氧按类型和设备的时长/距离/速度/配速；周/月总览与肌群组数），首页加本周统计与关注动作曲线；门槛数字全部自动化验证（580/240/152/120 kg、Epley 40 kg、同日 2 场力量+1 场有氧=1 天、7.2 km/h），删除或修改历史后立即重算；全部测试通过，公网未部署。请按第 7 项说明试用后提交。"],
+  ["2026-12-13", "修复 S02 审阅发现的不稳定：断网恢复后草稿有时一直显示「离线」不再同步。原因是两个草稿同步函数的锁在无内容可同步时没被释放（S01 力量草稿也受影响），已一并修好；门槛测试连跑 5 次、完整端到端连跑两次全部通过。仍请按第 6 项说明试用后提交。"],
+  ["2026-12-13", "S02 完成待审：推/拉日力量保存后建议有氧 30 分钟（开始/稍后补录/跳过，跳过不产生记录、不推进计划），腿日无建议；有氧计时按绝对时间扣除暂停，30 分钟+4 km 显示 8.0 km/h、7:30 /km；独立/补录有氧、与力量关联且互不影响；历史日历区分力量和有氧；全部测试通过，公网未部署。请按说明本机试用后提交。"],
+  ["2026-12-13", "S01 完成待审：默认推拉腿计划（4/4/5 动作、未确认器械默认关闭）、器械设置、逐组力量记录、本机草稿+同步+冲突处理、组间计时、计划推进只一次、历史月历/编辑/删除；全部测试通过，公网未部署。请按说明本机试用后提交。"],
+  ["2026-12-13", "S00 完成待审：项目骨架、单账号登录（HttpOnly cookie、CSRF、Origin、限速）、D1 初始迁移、登录页和基础壳层；全部测试通过，公网未部署。请按说明本机试用后提交。"],
+  ["2026-12-13", "读完架构设计；你定了 TS 版 Workers + 密码放 Secret；SPEC.md 加了 Cloudflare 适配一节；重建了本页（原 docs 文件夹被替换时丢了）。"],
+  ["2026-12-13", "登录 Cloudflare 成功。"],
+  ["2026-12-13", "装好 Wrangler 4.173.1，写了 .gitignore 和 README。"],
+  ["2026-12-13", "建仓库（Initial commit）。"]
+];
+/* ======== 数据结束 ======== */
+
+const ST = {
+  done:  {label:"完成·已提交", c:"done"},
+  review:{label:"做完·等提交", c:"review"},
+  doing: {label:"正在做",      c:"doing"},
+  todo:  {label:"没开始",      c:"todo"},
+  wait:  {label:"在等别人",    c:"wait"},
+  ask:   {label:"等你决定",    c:"ask"}
+};
+const ORDER = ["done","review","doing","ask","wait","todo"];
+const $ = id => document.getElementById(id);
+const pill = s => `<span class="pill" style="color:var(--${ST[s].c});border-color:var(--${ST[s].c});background:var(--${ST[s].c}-bg)">${ST[s].label}</span>`;
+
+$("updated").textContent = UPDATED;
+$("now").innerHTML = NOW_TEXT;
+
+const cnt = {}; ORDER.forEach(k => cnt[k] = 0); ITEMS.forEach(i => cnt[i.status]++);
+const total = ITEMS.length;
+$("pct").innerHTML = `${cnt.done} / ${total}<small>项已完成并提交（${Math.round(cnt.done*100/total)}%）</small>`;
+$("bar").innerHTML = ORDER.filter(k => cnt[k]).map(k => `<span title="${ST[k].label} ${cnt[k]}" style="width:${cnt[k]*100/total}%;background:var(--${ST[k].c})"></span>`).join("");
+$("counts").innerHTML = ORDER.map(k => `<span><span class="dot" style="background:var(--${ST[k].c})"></span>${ST[k].label} ${cnt[k]}</span>`).join("");
+$("legend").innerHTML = ORDER.map(k => pill(k)).join("");
+
+const needs = ITEMS.filter(i => i.status === "ask" || i.status === "review");
+$("needs").innerHTML = needs.length ? needs.map(i => `<div class="need ${i.status === "review" ? "rv" : ""}"><div class="k">#${i.n} · ${i.status === "review" ? "要你提交" : "要你决定"}</div><div class="t">${i.title}</div><div class="d">${i.need || ""}</div></div>`).join("")
+  : `<div class="card">现在没有要你做的。</div>`;
+
+$("pipe").innerHTML = ITEMS.filter(i => i.stage).map(i => {
+  const c = ST[i.status].c;
+  return `<div class="stg" style="border-color:var(--${c});background:var(--${c}-bg)"><b style="color:var(--${c})">${i.stage}</b><div class="t">${i.title.startsWith(i.stage) ? i.title.slice(i.stage.length).trim() : i.title}</div><div class="s" style="color:var(--${c})">${ST[i.status].label}${i.commit ? " · " + i.commit : ""}</div></div>`;
+}).join("");
+
+let filter = "all";
+function rows(){
+  $("rows").innerHTML = ITEMS.filter(i => filter === "all" || i.status === filter).map(i =>
+    `<tr><td class="n">${i.n}</td><td><a href="#it${i.n}" style="color:inherit;text-decoration:none">${i.title}</a>${i.hint ? `<span class="hint">${i.hint}</span>` : ""}${i.waitOn ? `<span class="hint">等：${i.waitOn}</span>` : ""}</td><td>${pill(i.status)}</td><td class="c">${i.commit ? `<code>${i.commit}</code>` : "—"}</td><td class="dt">${i.date || "—"}</td></tr>`).join("");
+  $("filters").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.f === filter));
+}
+$("filters").innerHTML = `<button data-f="all">全部 ${total}</button>` + ORDER.filter(k => cnt[k]).map(k => `<button data-f="${k}">${ST[k].label} ${cnt[k]}</button>`).join("");
+$("filters").addEventListener("click", e => { const f = e.target.dataset.f; if (f) { filter = f; rows(); } });
+rows();
+
+$("details").innerHTML = ITEMS.map(i => {
+  const c = ST[i.status].c;
+  const open = ["doing","ask","review"].includes(i.status) ? " open" : "";
+  const vf = i.verify ? `<div class="vf">验证：${i.verify}</div>` : (i.status === "done" ? "" : `<div class="vf none">验证：还没有</div>`);
+  return `<details id="it${i.n}"${open} style="border-left-color:var(--${c})"><summary><span class="h">#${i.n} ${i.title}</span>${pill(i.status)}<span class="m">${i.commit ? i.commit + " · " : ""}${i.date || ""}</span></summary><div class="body">${i.body || ""}${i.need ? `<p><b>要你：</b>${i.need}</p>` : ""}${i.waitOn ? `<p><b>在等：</b>${i.waitOn}</p>` : ""}${vf}</div></details>`;
+}).join("");
+
+$("issues").innerHTML = ISSUES.map(x => `<li>${x}</li>`).join("");
+$("log").innerHTML = LOG.map(([d, t]) => `<li><b>${d}</b>${t}</li>`).join("");
+</script>
+</body>
+</html>

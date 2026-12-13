@@ -1,0 +1,142 @@
+.back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  color: var(--c-text-2);
+  text-decoration: none;
+}
+.sub {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  margin: var(--s-4) 0 var(--s-2);
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--touch);
+  padding: 0 var(--s-4);
+  margin-top: var(--s-2);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  background: var(--c-surface);
+  color: var(--c-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.button:not([href]) {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  align-items: center;
+}
+.dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+.dates label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  color: var(--c-text-2);
+  font-size: var(--fs-small);
+}
+.dates input {
+  min-height: var(--touch);
+  padding: 0 var(--s-2);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  background: var(--c-surface);
+  font: inherit;
+  font-size: 16px;
+  color: var(--c-text);
+}
+.hint {
+  color: var(--c-text-2);
+  font-size: var(--fs-small);
+  margin-top: var(--s-1);
+}
+.file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.issues {
+  margin: var(--s-2) 0 0;
+  padding-left: var(--s-5);
+  color: var(--c-text-2);
+  font-size: var(--fs-small);
+  overflow-wrap: anywhere;
+}
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  margin-top: var(--s-3);
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-small);
+}
+.table th,
+.table td {
+  padding: var(--s-2) var(--s-1);
+  border-bottom: 1px solid var(--c-border);
+  text-align: right;
+}
+.table th[scope='row'],
+.table thead th:first-child {
+  text-align: left;
+  font-weight: 400;
+}
+.table thead th {
+  color: var(--c-text-2);
+  font-weight: 600;
+}
+.points {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.points li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--touch);
+  border-bottom: 1px solid var(--c-border);
+}
+.points li:last-child {
+  border-bottom: 0;
+}
+.howto {
+  margin: var(--s-2) 0;
+  padding-left: var(--s-5);
+  color: var(--c-text-2);
+}
+.ok {
+  padding: var(--s-3);
+  border: 1px solid var(--c-border);
+  border-left: 4px solid var(--c-success);
+  border-radius: var(--radius);
+  background: var(--c-surface);
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--touch);
+}
+.check input {
+  width: 20px;
+  height: 20px;
+}

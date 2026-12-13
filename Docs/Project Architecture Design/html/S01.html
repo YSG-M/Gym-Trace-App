@@ -1,0 +1,53 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>RepLog v2 · S01 PPL 力量训练</title><style>
+:root{--bg:#f6f7f4;--ink:#202722;--muted:#606b63;--line:#dce3db;--green:#285a43;--paper:#fff}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}a{color:var(--green);text-underline-offset:3px}main{max-width:1120px;margin:auto;padding:32px 24px 56px}header{border-bottom:1px solid var(--line);padding:4px 0 24px;margin-bottom:24px}.eyebrow{font-size:12px;font-weight:700;letter-spacing:.13em;color:var(--green);text-transform:uppercase}h1{font-size:clamp(27px,4vw,42px);line-height:1.2;letter-spacing:-.035em;margin:12px 0}h2{font-size:20px;line-height:1.4;margin:0 0 12px}p{margin:8px 0;color:var(--muted)}.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}button,.btn{appearance:none;border:1px solid var(--line);background:#fff;color:var(--green);border-radius:8px;min-height:44px;padding:10px 16px;font:600 14px/1.4 system-ui,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}button.primary{background:var(--green);color:white;border-color:var(--green)}button:hover,.btn:hover{filter:brightness(.97)}:focus-visible{outline:3px solid #91b7a1;outline-offset:3px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:22px;margin:18px 0}.note{border-left:3px solid var(--green);padding:4px 14px;margin:14px 0;color:var(--muted);font-size:14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}.stage{display:block;padding:15px;border:1px solid var(--line);border-radius:9px;background:#fff;text-decoration:none;color:var(--ink)}.stage:hover{border-color:var(--green)}.stage small{font-size:12px;color:var(--green);font-weight:700;letter-spacing:.04em}.stage strong{display:block;font-size:16px;margin:3px 0}.stage span{color:var(--muted);font-size:13px}.cmd{margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f5f0;border:1px solid var(--line);padding:14px;border-radius:8px;font:14px/1.7 system-ui,sans-serif}pre.source{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;font:14px/1.85 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;tab-size:2}.source .title{font-size:23px;font-weight:750;line-height:1.5;color:var(--green)}.source .heading{font-size:17px;font-weight:700;color:var(--green)}.source .table{font-family:system-ui,sans-serif;font-size:13px;color:#344c3d}.source .bullet{color:#26382c}.sub{font-size:12px;color:var(--muted);margin:10px 0}.copyrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}.status{font-size:13px;color:var(--green)}footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:18px;margin-top:28px}.mockgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.mock{border:1px solid var(--line);border-radius:12px;background:#fafbf9;padding:14px;font-size:12px;line-height:1.5;font-variant-numeric:tabular-nums;min-width:0}.mock h3{font-size:17px;margin:8px 0 12px}.mock .mrow{display:flex;justify-content:space-between;gap:5px;align-items:center;border-bottom:1px solid var(--line);padding:9px 0}.mock .big{font-size:35px;font-weight:700;letter-spacing:-.04em}.mock .cta{display:block;background:var(--green);color:white;text-align:center;border-radius:8px;margin-top:12px;padding:9px}.mock .muted{color:var(--muted)}.mock svg{width:100%;height:auto}.mock .tabs{border-top:1px solid var(--line);margin-top:12px;padding-top:8px;display:flex;justify-content:space-between;gap:5px;color:var(--muted)}@media(max-width:700px){main{padding:22px 14px 40px}.grid,.mockgrid{grid-template-columns:1fr}.panel{padding:16px}pre.source{font-size:13px}.mock{max-width:360px;width:100%}.source .title{font-size:20px}.source .heading{font-size:16px}}@media print{body{background:#fff}main{max-width:none;padding:0}button,.btn,.btns,.status,.nav{display:none!important}.panel{border:0;padding:0}.source{font-size:11pt!important}header{padding:0}a{color:#222}}
+</style></head><body><main><header><div class="eyebrow">RepLog v2 / S01 · P0</div><h1>PPL 力量训练</h1><p>13 个默认动作、逐组保存、历史、计时</p><div class="btns"><a class="btn" href="../START_HERE.html">返回项目总览</a><button class="primary" onclick="copyText('command')">复制本阶段执行指令</button><span id="status" class="status" role="status"></span></div></header><section class="panel"><h2>Claude Code 执行指令</h2><p>先将压缩包内的 Markdown 规范放入项目，再把下面这一句发给 Claude。不要一次粘贴全部阶段。</p><div class="cmd" id="command">读取 SPEC.md、PROGRESS.md 和 docs/stages/S01.md，只实现 S01。先核对前序 gate；实际修改代码、运行测试并更新 PROGRESS.md，完成后停止，不提前做下一阶段。</div></section><section class="panel"><div class="copyrow"><h2>完整规范（Markdown）</h2><div class="btns" style="margin:0"><button class="primary" onclick="copyText('source')">复制完整规范</button><button onclick="saveMd('source','S01.md')">下载 S01.md</button></div></div><pre class="source" id="source"><span class="title"># S01｜PPL 力量训练与记录</span>
+
+<span class="heading">## 本次任务</span>
+读 SPEC.md、PROGRESS.md，确认 S00 通过。实现可真实使用的力量训练、器械配置、默认计划、草稿、计时与历史。不要提前做有氧、图表、PR、完整计划编辑器、教学视频或 PWA。
+
+<span class="heading">## 器械硬约束</span>
+已确认：哑铃、固定器械坐姿推胸（不是杠铃）、单根高位下拉绳索、坐姿绳索划船、水平坐姿蹬腿、俯卧腿弯举、坐姿腿屈伸、跑步机、固定自行车、单杠、蝴蝶机（夹胸/反向飞鸟）。未确认：可调节卧推凳、低位/可调滑轮、高位三头下压附件、适合跪姿卷腹的附件与空间。未确认能力默认关闭。禁止默认使用双绳索、杠铃、史密斯机、深蹲架或低位滑轮。允许设置器械编号、座椅档位、重量刻度、把手等；改变影响可比性的配置时产生独立 comparison_key，旧历史保留旧快照；不确定时不自动合并历史。
+
+<span class="heading">## 默认 PPL（力量 4/4/5 个动作）</span>
+正式组，不含热身。动作顺序如下，默认从轻重量开始，保留 1–3 RIR；休息为建议值，可调整。
+
+<span class="table">| 日 | 默认动作 | 组×次数 | 休息 | 主要肌群 |</span>
+<span class="table">|---|---|---|---|---|</span>
+<span class="table">| 推 | 固定器械坐姿推胸 | 4×8–12 | 120s | 胸 |</span>
+<span class="table">| 推 | 蝴蝶机夹胸 | 3×10–15 | 75s | 胸 |</span>
+<span class="table">| 推 | 哑铃侧平举 | 4×12–15 | 75s | 肩中束 |</span>
+<span class="table">| 推 | 哑铃过头臂屈伸 | 4×10–15 | 75s | 三头 |</span>
+<span class="table">| 拉 | 高位下拉 | 4×8–12 | 120s | 背阔 |</span>
+<span class="table">| 拉 | 坐姿绳索划船 | 4×8–12 | 120s | 背 |</span>
+<span class="table">| 拉 | 反向蝴蝶机飞鸟 | 4×12–15 | 75s | 肩后束 |</span>
+<span class="table">| 拉 | 哑铃弯举 | 4×10–12 | 75s | 二头 |</span>
+<span class="table">| 腿 | 坐姿蹬腿 | 4×8–12 | 150s | 股四头、臀 |</span>
+<span class="table">| 腿 | 双哑铃罗马尼亚硬拉 | 3×8–12 | 120s | 腘绳、臀 |</span>
+<span class="table">| 腿 | 俯卧腿弯举 | 3×10–15 | 75s | 腘绳 |</span>
+<span class="table">| 腿 | 哑铃站姿提踵 | 4×12–20 | 60s | 小腿 |</span>
+<span class="table">| 腿 | 地面卷腹 | 4×12–15 | 60s | 腹 |</span>
+
+蝴蝶机不是上胸专项；若确认有可调凳，允许替换成上斜哑铃卧推 4×8–12 并移到推胸之前；确认低位滑轮才允许单臂低位向上夹胸。确认高位适配附件才允许三头下压、跪姿卷腹。引体向上可替换下拉，腿屈伸仅可选。不要堆叠重复动作。腿弯举与 RDL 分别为屈膝和髋伸，保留两者。内置上述替换动作即可；其他动作和计划在 S05 增加。哑铃过头臂屈伸默认双手持一只哑铃，重量倍数 1；哑铃侧平举、RDL、双手各持哑铃提踵与同时弯举默认每只重量倍数 2，其他形式按不同口径记录。
+
+默认推→拉→腿→休息循环，可选择下一训练日或顺延；休息日为建议，不强制日期。开始训练时记录 day_key 与是否属于当前计划；完成有至少一组的力量训练后，若为当前应做的计划日，只前进一次；部分训练先询问是否前进，跳过休息需用户操作；补录、历史编辑、重复请求、自由训练、训练日手动替换（非应做日）不得隐式推进。设置可明确重置下一日。支持修改默认模板组数/次数/休息、启用或替换已内置动作、排序；完整创建计划在 S05。可改为每动作 2–3 组的轻量版本（显式确认）。
+
+<span class="heading">## 数据/API</span>
+新增 equipment_profiles（能力、档位、刻度、比较配置）、exercises（名称、别名、主/辅助肌群、器械要求、weight_mode）、plans、plan_days、plan_day_exercises、workout_sessions、workout_exercises、workout_sets。
+<span class="bullet">- session: UUID、user_id、plan/day id 与名称/版本快照、local_date、timezone、started_at/ended_at、status draft/completed/discarded、revision、notes、deleted_at、是否推进计划。exercise row: 稳定 ID、exercise_id、名称、肌群、目标组次、器械/重量口径/比较 key 快照、顺序、skipped。set: UUID、exercise row、set_index、group_id（单侧配对）、set_type warmup/working、weight_g（nullable）、reps、side none/left/right、load_multiplier、RIR 可空、status pending/completed/skipped、completed_at、notes。疼痛/动作质量可选标记供 S07 使用。单侧左右可独立输入，不强制相同；组数按 group_id 去重，训练量用真实各侧。</span>
+<span class="bullet">- weight_mode: machine_display、dumbbell_each、external_total、bodyweight、assisted；不同口径不可混合。徒手可为 0 外加重量；未填为 null；辅助重量独立于外加负重，禁止负数表示辅助。机器刻度仅在用户确认 kg 时计 kg，否则仅显示档位，不虚构 kg。有效负重与次数、侧别、倍数服务端按定义校验。</span>
+<span class="bullet">- API：器械/能力、动作、计划读取和默认模板编辑；开始/草稿/逐组保存/完成/废弃/历史详情/修改/软删除。开始、完成的客户端 UUID 幂等；revision 乐观锁（冲突 409）；finish 同事务保存状态和推进指针，重复请求不前进第二次。一次只存在一个活动力量草稿。旧历史仍可访问、补录同日第二次，实际训练日期可编辑。正式完成需至少一组已完成；可保存部分训练，不伪造未完成组。</span>
+
+<span class="heading">## 手机端交互与可靠性</span>
+首页：日期、下一日（推/拉/腿/休息）、动作数量、估计时间、开始按钮。存在草稿先恢复或明确放弃。计划页显示可用动作和组次；器械设置一次后无需重复询问。训练页标题+已训练时长+结束；每动作紧凑表格「组｜上次｜kg｜次数｜完成」，上次为同动作同比较 key 的最近有效历史，仅建议，不自动算已完成。点击完成保存；复制上次/上一组、步进加减、添加/删组、热身、跳过、替换、调整顺序、备注、可选 RIR。输入使用数字键盘，当前组高亮，已完成组可编辑。组间计时从勾选开始，绝对结束时间计算，支持暂停/继续、±15s、跳过；后台恢复准确，不承诺锁屏通知。
+
+每次输入先持久写 IndexedDB（按账号/草稿 UUID 隔离），再防抖同步完整草稿或变更，勾选立即同步；显示本地已保存/同步中/已同步/失败。只在服务端确认对应 revision 后清掉对应待同步内容。刷新在线恢复；断网时已打开页面继续录入，重连重试；S01 不保证断网重新打开网站，S04 才提供 app shell。IndexedDB 不可写时必须明显警告，不假装保存。新设备修改导致 revision 冲突时冻结自动写入、展示服务器与本地版本，允许选择保留服务器或明确覆盖草稿（需新 revision）；不自动合并、不覆盖已完成历史。注销前若有待同步提示；确认后清理本设备私有数据，不能暗中丢弃。正式完成只在线且所有数据同步后成功；失败保留草稿。历史：月历/日期列表、详情、编辑、删除确认；同一天可有多次训练。
+
+<span class="heading">## Gate</span>
+<span class="bullet">- 默认器械下 4/4/5 动作全部可执行；未确认低位、上斜凳、附件不进入默认。启用能力替换后旧历史不变。</span>
+<span class="bullet">- 390px 完成推日首组 30kg×10，计时、添加组、结束、历史可见；无横向滚动、数字键盘不挡操作。</span>
+<span class="bullet">- 上次 30kg×10 回填不自动完成；草稿在线刷新、已打开页断网录入重连、重复 finish、409 冲突、注销前提示全部测试。测试数据库与个人库分开。</span>
+<span class="bullet">- 旧计划改组次/改名不改历史；同日补录、软删除、替换动作各取自身历史；计划推进只一次。跑全量前序测试，更新 PROGRESS 后停止。</span>
+</pre></section><footer>RepLog v2 · 开发规范 / 2026-12-13 · 离线 HTML，无外部依赖</footer></main><script>
+async function copyText(id){const el=document.getElementById(id),value=el.textContent;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value);}else{const tmp=document.createElement('textarea');tmp.value=value;tmp.style.position='fixed';tmp.style.opacity='0';document.body.appendChild(tmp);tmp.select();const ok=document.execCommand('copy');tmp.remove();if(!ok)throw Error('copy');}document.getElementById('status').textContent='已复制';}catch(e){const sel=window.getSelection();const range=document.createRange();range.selectNodeContents(el);sel.removeAllRanges();sel.addRange(range);document.getElementById('status').textContent='自动复制不可用，已选中文本，请按 Ctrl/Cmd+C。';}}
+function saveMd(id,name){const blob=new Blob([document.getElementById(id).textContent],{type:'text/markdown;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+</script></body></html>
