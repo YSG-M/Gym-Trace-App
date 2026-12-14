@@ -53,3 +53,7 @@
   color: var(--c-text);
   font-size: var(--fs-small, 14px);
 }
+
+.center > .muted {
+  color: var(--c-text);
+}

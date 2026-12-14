@@ -184,8 +184,17 @@
 
 @media (width < 900px) {
   .top {
-    background: var(--page-gradient), var(--c-surface);
+    background: var(--c-surface);
     border-radius: 0;
+  }
+  .top::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--page-gradient);
+    animation: var(--scroll-fade, none);
+    animation-timeline: scroll(root block);
   }
   .sync, .field > .muted {
     color: var(--c-banner-text);

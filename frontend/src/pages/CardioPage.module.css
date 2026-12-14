@@ -36,7 +36,7 @@
 }
 .safety {
   font-size: var(--fs-small);
-  color: var(--c-text);
+  color: var(--c-text-2);
 }
 .barInner {
   display: flex;
@@ -45,4 +45,8 @@
   gap: var(--s-3);
   width: 100%;
   max-width: var(--input-max);
+}
+
+@media (width < 900px) {
+  .safety { color: var(--c-text); }
 }

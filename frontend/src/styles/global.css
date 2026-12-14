@@ -95,8 +95,11 @@ body {
 /* Short pages can reach the end before the full gradient has scrolled away. */
 @supports (animation-timeline: scroll(root block)) {
   @media (width < 900px) and (prefers-reduced-motion: no-preference) {
+    body {
+      --scroll-fade: fade-to-paper linear both;
+    }
     body::before {
-      animation: fade-to-paper linear both;
+      animation: var(--scroll-fade);
       animation-timeline: scroll(root block);
     }
   }

@@ -146,3 +146,9 @@ textarea.input {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+@media (width < 900px) {
+  .form {
+    --c-text-2: var(--c-text);
+  }
+}
