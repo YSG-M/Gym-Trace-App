@@ -12,8 +12,8 @@
 | S05 | PASS | 2026-12-13：typecheck 通过；Vitest(workerd+D1) 87/87（S00–S04 75 + S05 12）；build 通过；Playwright 34/34 连续两次（新增 S05 5 项：390px 模板复制→编辑（日有氧、计时动作、日排序）→切换→训练→历史与有氧快照；320px 快速计划继承有氧+编辑+训练；动作库搜索/筛选/收藏/详情/自定义动作归档；320/1280 无横向滚动）；本地迁移 0005 两次幂等。未部署（主会话审阅后部署，需先远程迁移 0005）。 |
 | S06 | PASS | 2026-12-13：typecheck 通过；Vitest(workerd+D1+本地模拟 R2) 97/97（S00–S05 87 + S06 10）；build 通过；Playwright 39/39 连续两次（新增 S06 5 项：390px 本地自制 WebM 经 CLI 登记→原生播放器播放/暂停、加载失败、GIF 显示/隐藏、文件缺失→待补、待补空态、恶意链接、YouTube 点击后才加载（桩）、XSS 标题按文本显示、抖音外链、预置 M&S 页面已检查；训练中「教学」返回保留草稿；两博主等尺寸并列、收藏/标签/笔记/关联/筛选/复制为计划/编辑/删除；320/1280 无横向滚动）；本地迁移 0006 两次幂等。**生产本地素材存储 BLOCKED**（账号未启用 R2，按 SPEC 只做外链/嵌入/待补，本地素材显示「素材存储未配置」）。未部署（主会话审阅后部署，需先远程迁移 0006）。 |
 | S07 | DEFERRED | 维护者 2026-12-13 决定暂不做 |
-| UI 换风格 | IN PROGRESS | 2026-12-14 维护者决定换成参考截图的风格（SPEC UI 节已加注）；Codex 按 Docs/ui-handoff.md H01 实施，待 check/e2e 与视觉验收。 |
-| 身体数据（活动热量、体重、身高） | PARTIAL | 2026-12-14：后端完成（迁移 0007、/settings/profile、/body/*、/export/weights.csv、备份 v4 + v3→v4 升级）；`npm run typecheck` 通过；Vitest 110/110（原 97 + 新 13）。界面待 Codex H02；Playwright 验收未做。步数按维护者决定不做。规格：Docs/features/body-metrics.md。 |
+| UI 换风格 | PASS | 2026-12-14：Codex 按 Docs/ui-handoff.md H01/H01b 实施（参考图原色渐变 #FE9F0F→#AEB448→#00BF63，深色头部文字 ≥7.06:1；之后按维护者直接要求改为手机端 920px 全屏渐变）；视觉验收 Codex 通过；Claude 复核 check 110/110、e2e 通过。已部署（版本 69ccc0c3）。实机 Safari 未测。 |
+| 身体数据（活动热量、体重、身高） | PASS | 2026-12-14：迁移 0007、/settings/profile、/body/*、/export/weights.csv、备份 v4 + v3→v4 升级；界面 Codex H02（components/body/）。`npm run check` → Vitest 110/110 + 构建；`npm run test:e2e` → 42/42（新增 body.spec.ts 3 项）。部署前备份线上库（../gym-trace-backups），远程迁移 0007 已应用，已部署版本 69ccc0c3，线上 /health ok。步数按维护者决定不做。规格：Docs/features/body-metrics.md。 |
 
 ## 当前会话交接（每次更新）
 - 当前阶段：S06 教学视频、动画与博主收藏（2026-12-13）→ **PASS**（本地验收；生产本地素材存储因 R2 未启用而 BLOCKED，不影响其他功能；未部署，由主会话审阅后部署），待维护者审阅并提交。

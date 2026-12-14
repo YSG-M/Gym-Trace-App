@@ -198,17 +198,19 @@ const ITEMS = [
   {n:11, title:"S07 双进阶建议与身体数据", stage:"S07", status:"wait", commit:"", date:"2026-12-13",
    body:"<ul><li>保守的加重建议、体重等身体数据。</li></ul>",
    waitOn:"你：说开始再做"},
-  {n:12, title:"界面换新风格（参考你给的截图）", hint:"Codex 负责视觉，Claude 负责逻辑和验收", status:"review", commit:"", date:"2026-12-14",
+  {n:12, title:"界面换新风格（参考你给的截图）", hint:"Codex 负责视觉，Claude 负责逻辑和验收", status:"done", commit:"9c9a38c, 856fa6e", date:"2026-12-14",
    body:"<ul><li>交接文档：Docs/ui-handoff.md（H01）</li><li>SPEC.md UI 一节加了 2026-12-14 决定：视觉条款改由 Codex 定义，可访问性等规则保留</li><li>新增 Docs/ARCHITECTURE.md</li></ul>",
-   need:"打开应用看新风格（截图在 Temp/Gym-H01），满意就和身体数据一起提交",
-   verify:"Claude 复核：npm run check → Vitest 110/110 + 构建通过；npm run test:e2e → 39/39；Codex：6 种宽度无横向滚动，AA 对比度（头部 4.67:1、次要文字 5.29:1）"},
-  {n:13, title:"活动热量、体重、身高", status:"doing", commit:"", date:"2026-12-14",
+   need:"",
+   verify:"Claude 复核：npm run check → 110/110 + 构建；npm run test:e2e → 42/42；已部署 69ccc0c3，线上 /health ok"},
+  {n:13, title:"活动热量、体重、身高", status:"done", commit:"9c9a38c, 856fa6e", date:"2026-12-14",
    need:"",
    body:"<p>Web 网页读不到手机的步数，需要决定录入方式；热量需要决定是估算还是手填。</p>",
-   verify:"npm run typecheck 通过；npx vitest run → 110/110（新增 13 项）"}
+   verify:"Vitest 110/110（新增 13）；Playwright body.spec.ts 3/3、全量 42/42；远程迁移 0007 已应用并部署 69ccc0c3"}
 ];
 const ISSUES = ["Cloudflare 账号未启用 R2：S06 本地教学视频素材暂不能做（外链不受影响）。"];
 const LOG = [
+  ["2026-12-14", "你已提交 9c9a38c、856fa6e（新风格 + 身体数据代码），线上部署的正是这版；剩下的只是文档更新待提交。"],
+  ["2026-12-14", "已部署上线（版本 69ccc0c3）：新风格 + 活动热量/体重/身高。部署前备份了线上库，远程迁移 0007 已应用；测试全部通过（接口 110/110、端到端 42/42）。请在手机上试用后提交。"],
   ["2026-12-14", "界面换风格完成待审：Codex 改了 27 个前端文件，Claude 复核测试全部通过（接口 110/110、端到端 39/39）；Codex 已开始做身体数据的界面。"],
   ["2026-12-14", "你批准后用 npm ci 装好依赖；身体数据后端完成：体重/身高/活动热量估算与手动修改、体重 CSV、备份升到 v4，测试 110/110 通过。界面等 Codex 换完风格后做。"],
   ["2026-12-14", "按你的决定去掉了步数；活动热量（估算可手改）、体重、身高的功能说明已写好，等你确认。"],

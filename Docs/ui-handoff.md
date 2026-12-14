@@ -95,6 +95,9 @@ reference's bright green/orange is only about 2.0–2.4 : 1, so choose how to ke
 pass AA (e.g. dark text, or another treatment); state the measured ratios. Do this before continuing H02.
 Report with new 390px home/progress screenshots.
 
+Follow-up decided between the user and Codex directly (2026-12-14): on phones the header gradient extends
+about 920px behind the cards and fades to white while scrolling; desktop layout unchanged.
+
 ## H02 (2026-12-14) Body metrics UI: home cards, weight form, progress 身体 tab, settings
 
 Start after H01 is accepted. Spec: `Docs/features/body-metrics.md` (confirmed by the user).

@@ -1,6 +1,6 @@
 # Feature: body metrics (weight, height, activity kcal)
 
-Status: **confirmed by the user 2026-12-14** (incl. the new tables/migration); in implementation. Replaces the body-data part of
+Status: **delivered and deployed 2026-12-14** (version 69ccc0c3); confirmed by the user the same day. Replaces the body-data part of
 S07 for now; S07's progression suggestions and waist stay deferred.
 
 ## Goal

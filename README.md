@@ -286,7 +286,7 @@ Bottom navigation on phones (sidebar on desktop): **训练 / 计划 / 动作 / �
   back, the account is checked first, then the drafts sync (a conflict asks as usual). A new version shows
   "新版本已就绪 · 更新" on the main pages only (never during a workout) and switches only on that tap.
   Browsers may delete local data at any time: local drafts are a short-term safety net, not storage.
-- **Body metrics (2026-12-14, backend done; screens in progress):** weight log (kg, one decimal, several per
+- **Body metrics (2026-12-14):** home cards 今日活动热量 / 体重 (记录体重, 修改, 恢复估算), progress tab 身体 (7/30/90 天, weight line + 7-day average toggle, activity bars, edit/delete entries), settings 个人资料 (身高, 显示身体数据). Details: weight log (kg, one decimal, several per
   day allowed, the last one counts; 7-day average shown from 2 days with data), height in the profile, and
   today's **activity kcal**: estimated as MET × latest weight × duration (cardio: its active time, or the
   machine's kcal if entered; strength: workout duration, back-filled or > 4 h sessions not counted), with a
