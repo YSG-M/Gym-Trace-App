@@ -29,8 +29,11 @@ export function WeekSummary() {
       <h2 id="week-h" className={styles.section}>
         本周
       </h2>
-      <p className={styles.text}>
-        力量 {w.strengthSessions} 次 · 有氧 {Math.round(w.cardioActiveSec / 60)} 分钟 · 训练 {w.trainingDays} 天 · {w.strengthSets} 组
+      <p className={s.week}>
+        <span>力量 <strong>{w.strengthSessions}</strong> 次</span>
+        <span>有氧 <strong>{Math.round(w.cardioActiveSec / 60)}</strong> 分钟</span>
+        <span>训练 <strong>{w.trainingDays}</strong> 天</span>
+        <span><strong>{w.strengthSets}</strong> 组</span>
       </p>
       {f && f.unit && pts.length > 0 ? (
         <>

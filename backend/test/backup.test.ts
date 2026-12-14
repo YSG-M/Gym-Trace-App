@@ -90,7 +90,7 @@ describe('S04 JSON backup', () => {
     const c = await client();
     await seedRealData(c);
     const { text, json } = await exportFile(c);
-    expect(json).toMatchObject({ format: 'replog-backup', schemaVersion: 3, app: 'gym-trace-app' }); // S06: v3
+    expect(json).toMatchObject({ format: 'replog-backup', schemaVersion: 4, app: 'gym-trace-app' }); // body metrics: v4
     expect(json.data.settings).toMatchObject({ cardio_target_sec: 2100, timezone: 'Asia/Singapore' });
     expect(json.data.settings.focus_series).toBeTruthy();
     for (const t of ['equipment_profiles', 'plans', 'plan_days', 'plan_day_exercises', 'workout_sessions', 'workout_exercises', 'workout_sets', 'cardio_sessions', 'cardio_offers']) {
@@ -151,7 +151,7 @@ describe('S04 JSON backup', () => {
     const notJson = await call('/api/v1/backup/import', { method: 'POST', cookie: c.cookie, csrf: c.csrfToken, epoch: c.epoch, raw: '{"confirm":true,"backup":' });
     expect(notJson.status).toBe(400);
     expect((await importReq(c, { hello: 1 })).status).toBe(422);
-    const v2 = await importReq(c, { ...good, schemaVersion: 4 }); // newer than this build (S06 build = v3)
+    const v2 = await importReq(c, { ...good, schemaVersion: 5 }); // newer than this build (v4)
     expect(v2.status).toBe(422);
     expect((await bodyOf(v2)).error).toBe('unsupported_version');
 

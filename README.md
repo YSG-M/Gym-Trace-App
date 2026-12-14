@@ -286,6 +286,14 @@ Bottom navigation on phones (sidebar on desktop): **训练 / 计划 / 动作 / �
   back, the account is checked first, then the drafts sync (a conflict asks as usual). A new version shows
   "新版本已就绪 · 更新" on the main pages only (never during a workout) and switches only on that tap.
   Browsers may delete local data at any time: local drafts are a short-term safety net, not storage.
+- **Body metrics (2026-12-14, backend done; screens in progress):** weight log (kg, one decimal, several per
+  day allowed, the last one counts; 7-day average shown from 2 days with data), height in the profile, and
+  today's **activity kcal**: estimated as MET × latest weight × duration (cardio: its active time, or the
+  machine's kcal if entered; strength: workout duration, back-filled or > 4 h sessions not counted), with a
+  manual override per day. No step counting (a web app cannot read Apple Health). A switch in settings hides
+  everything. Weights are in the JSON backup (v4; v1–v3 files still import) and in `/api/v1/export/weights.csv`.
+  Apply migration 0007 (`npm run db:migrate:local`, production: `npm run db:migrate:remote`). Spec:
+  [Docs/features/body-metrics.md](Docs/features/body-metrics.md).
 
 ## How login works
 

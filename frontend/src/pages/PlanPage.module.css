@@ -1,8 +1,18 @@
 .toolbar {
+  padding: var(--s-2) var(--s-4);
+  background: var(--c-surface);
+  border-radius: var(--radius-lg);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--s-2) var(--s-4);
+}
+@media (max-width: 360px) {
+  .toolbar {
+    padding-inline: var(--s-3);
+    column-gap: var(--s-2);
+    font-size: 14px;
+  }
 }
 .toolLink {
   display: inline-flex;
@@ -21,6 +31,15 @@
   color: var(--c-primary);
   font-weight: 500;
   cursor: pointer;
+}
+header .link {
+  margin-left: var(--s-2);
+  color: var(--c-banner-text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+header .link:hover {
+  background: rgb(255 255 255 / 32%);
 }
 .link:hover {
   background: var(--c-bg);
@@ -44,9 +63,9 @@
   display: inline-block;
   margin-left: var(--s-2);
   padding: 0 var(--s-2);
-  border: 1px solid var(--c-primary);
-  border-radius: var(--radius);
-  color: var(--c-primary);
+  background: var(--c-mint);
+  border-radius: var(--pill);
+  color: var(--c-success);
   font-size: var(--fs-small);
   font-weight: 500;
   vertical-align: middle;
@@ -97,13 +116,17 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
+  width: var(--touch);
   height: var(--touch);
   border: 0;
   border-radius: var(--radius);
   background: transparent;
   color: var(--c-text-2);
   cursor: pointer;
+}
+.icon:hover:not(:disabled) {
+  background: var(--c-soft);
+  color: var(--c-text);
 }
 .icon:disabled {
   opacity: 0.3;
@@ -207,6 +230,7 @@
   color: var(--c-text-2);
 }
 .inlineLink {
+  min-height: var(--touch);
   padding: 0;
   border: 0;
   background: transparent;

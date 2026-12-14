@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Alert } from '../components/Alert';
+import { BodyProgress } from '../components/body/BodyProgress';
 import { Button } from '../components/Button';
 import { ChartBoundary } from '../components/charts/ChartBoundary';
 import { PeriodBars } from '../components/charts/PeriodBars';
@@ -98,13 +99,19 @@ export function ProgressPage() {
     );
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>进步</h1>
-        <p className={styles.sub}>所有数值由已完成的真实记录计算；热身、未完成、跳过、草稿与已删除记录不计入。</p>
-      </header>
-      <Segmented label="进步分类" value={tab} options={TABS} onChange={(v) => set('tab', v)} />
-      <Segmented label="时间范围" value={range} options={[...RANGES]} onChange={(v) => set('range', v)} />
-      {tab === 'strength' ? <StrengthTab range={range} params={params} set={set} /> : tab === 'cardio' ? <CardioTab range={range} /> : <OverviewTab range={range} />}
+      <BodyProgress selected={params.get('tab') === 'body'} navigation={(visible, active) => (
+        <>
+          <header className={styles.header}>
+            <h1 className={styles.title}>进步</h1>
+            <p className={styles.sub}>{active ? '查看体重变化和每日活动热量。' : '所有数值由已完成的真实记录计算；热身、未完成、跳过、草稿与已删除记录不计入。'}</p>
+          </header>
+          <Segmented label="进步分类" value={active ? 'body' : tab}
+            options={visible ? [...TABS, { value: 'body', label: '身体' }] : TABS} onChange={(v) => set('tab', v)} />
+        </>
+      )}>
+        <Segmented label="时间范围" value={range} options={[...RANGES]} onChange={(v) => set('range', v)} />
+        {tab === 'strength' ? <StrengthTab range={range} params={params} set={set} /> : tab === 'cardio' ? <CardioTab range={range} /> : <OverviewTab range={range} />}
+      </BodyProgress>
     </div>
   );
 }

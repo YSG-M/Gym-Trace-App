@@ -2,6 +2,7 @@ import { ChevronRight, LogOut } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Alert } from '../components/Alert';
+import { ProfileSettings } from '../components/body/ProfileSettings';
 import { Button } from '../components/Button';
 import { Modal } from '../components/Modal';
 import { NumberCell } from '../components/NumberCell';
@@ -95,6 +96,7 @@ export function SettingsPage() {
           </div>
         </dl>
       </section>
+      <ProfileSettings csrf={s.csrfToken} />
       <section className={styles.panel} aria-labelledby="cardio-set-h">
         <h2 id="cardio-set-h" className={styles.section}>
           有氧

@@ -1,0 +1,91 @@
+# Gym-Trace-App (RepLog) architecture
+
+Describes the code as it is (written 2026-12-14 from the repository after S06). Product rules and the
+stage table live in `Docs/Project Architecture Design/SPEC.md`; this file only covers structure.
+
+## 1. Purpose and scope
+Single-user personal gym log (strength sets, cardio, plans, exercise library, teaching media, progress
+charts, backup). Phone-first web app / PWA, Simplified Chinese UI. Expected growth: one user, more
+feature stages (S07 body data), no multi-tenant or social features.
+
+## 2. System picture
+One Cloudflare Worker serves both the static React build and the JSON API under `/api/v1`
+(same origin). Data in Cloudflare D1 (SQLite) via Drizzle; optional R2 for local teaching files.
+
+```
+Browser (React SPA, service worker, IndexedDB drafts)
+   │ fetch /api/v1 (session cookie + CSRF)
+   ▼
+Worker: Hono app (backend/src/index.ts) → routes/* → <domain>/service.ts → D1 / R2
+```
+
+## 3. Modules
+| Module | Path | Owns |
+|---|---|---|
+| API entry | backend/src/index.ts, middleware.ts | app wiring, HTTPS/Origin guard, session check, error shape |
+| Routes | backend/src/routes/*.ts | HTTP contract (Zod/OpenAPI schemas), thin handlers |
+| Auth | backend/src/auth | password check, sessions, CSRF |
+| Training | backend/src/training | plans, templates, exercise catalog/library, workouts, sets |
+| Cardio | backend/src/cardio | cardio sessions and suggestions |
+| Analytics | backend/src/analytics | PRs, trends, weekly/monthly stats (pure `compute.ts` + `service.ts`) |
+| Backup | backend/src/backup | export/restore; `spec.ts` is the backup contract (schemaVersion) |
+| Media | backend/src/media | teaching media URL rules, creators, R2 files |
+| Body | backend/src/body | weight log, height/profile, activity-kcal estimate + daily override (pure `compute.ts`), weights CSV |
+| DB schema | backend/src/db/schema.ts, backend/migrations | tables; migrations are append-only |
+| Frontend shell | frontend/src/App.tsx, components/AppShell.tsx | routes, navigation |
+| Frontend pages | frontend/src/pages | one page per route (logic + markup together today) |
+| Frontend components | frontend/src/components | shared UI pieces, charts |
+| Frontend lib | frontend/src/lib | API client and per-domain calls, auth context, drafts, dates, PWA; `body.ts` = body-metrics calls + form validation |
+| Styles | frontend/src/styles/global.css + `*.module.css` | design tokens (CSS variables) and component styles |
+
+## 4. Dependency direction
+- Backend: `index.ts → routes → domain service → db/schema`. Domain modules do not import routes.
+  `analytics/compute.ts` is pure (no I/O).
+- Frontend: `pages → components → lib`; `lib` never imports pages/components. Styles are imported
+  only by their own component/page.
+
+## 5. Where new code goes
+- New persisted entity: table in `db/schema.ts` + new migration (`npm run db:generate`), service in
+  its domain folder, route in `routes/`, and **backup contract update** (`backup/spec.ts`, bump
+  schemaVersion + upgrade step + test).
+- New page: `frontend/src/pages/<Name>Page.tsx` + `.module.css`, route in `App.tsx`, nav entry only
+  when the page is real. API calls in `frontend/src/lib/<domain>.ts`.
+- Visual tokens: CSS variables in `global.css` (owned by Codex, see Docs/ui-handoff.md).
+
+## 6. Data flow
+Pages call `lib/*` functions → `lib/api.ts` fetch with cookie + CSRF → route validates with Zod →
+service reads/writes D1 → JSON back. Strength/cardio drafts live in IndexedDB (`draftStore.ts`) with
+revision conflict detection until saved. Stats are computed on read, never cached as facts.
+
+## 6a. Security model
+Single account, password from Worker secret, opaque session (hash stored), HttpOnly SameSite cookie,
+CSRF token + Origin check on writes, login rate limit, HTTPS-only in production. All private routes
+require a session. User-supplied media URLs are validated (`media/urls.ts`); no server-side fetching.
+
+## 7. Cross-cutting conventions
+Weights in integer grams, distance in integer metres, durations in seconds; UTC timestamps plus a
+separate Asia/Singapore `local_date`. `null` is not 0. Archive instead of delete when referenced.
+UI hooks for logic/tests: accessible roles/names, labels, visible Chinese texts, `data-testid`,
+`data-status`, `data-mark` (see Docs/ui-handoff.md).
+
+## 8. Decisions
+### D01 2026-12-13 Cloudflare instead of FastAPI/Docker
+Recorded in SPEC.md "Cloudflare 适配". Workers + D1 + Hono/Drizzle replace the original Python stack.
+
+### D02 2026-12-14 Visual style changed by the user; UI owned by Codex
+The user chose a new look inspired by a reference calorie-tracker app (warm orange→green header,
+large rounded white cards, ring metrics, dark round primary button). This supersedes the SPEC.md
+UI colour/"no gradient" rules (SPEC.md note added same day). Codex owns visual design per
+the global rules; Claude owns logic. Layout is not copied 1:1.
+
+### D03 2026-12-14 Body metrics without steps; kcal estimated on read
+User decisions: no step tracking (a web app cannot read Apple Health; Shortcut sync and a native
+wrapper were rejected), activity kcal = MET × latest weight × duration, user may override per day,
+height stored only. Estimates are never stored (same rule as analytics). Spec:
+Docs/features/body-metrics.md. Backup contract bumped to v4.
+
+## 9. Known structural debt
+- frontend/src/pages/PlanPage.tsx (857 lines), ProgressPage.tsx (819), ExercisesPage.tsx (580) exceed
+  the ~500-line limit; pages mix data logic and markup. Split when next touched.
+- backend/src/backup/service.ts (~640 lines) and backend/src/training/service.ts (1206 lines) exceed it;
+  new export code goes to the owning domain (e.g. body/csv.ts) instead.

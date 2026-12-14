@@ -174,6 +174,10 @@ export function DataPage() {
             <Download size={18} aria-hidden="true" />
             有氧 CSV
           </a>
+          <a className={styles.button} href={badRange ? undefined : `/api/v1/export/weights.csv${qs}`} download>
+            <Download size={18} aria-hidden="true" />
+            体重 CSV
+          </a>
         </div>
       </section>
 

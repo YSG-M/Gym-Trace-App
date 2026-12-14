@@ -102,6 +102,12 @@ export function upgradeBackup(raw: unknown): { file: BackupFile } | { error: str
     data = { ...data, exercise_media: [], creators: [], saved_videos: [], video_exercise_links: [] };
     version = 3;
   }
+  if (version === 3) {
+    // v3 → v4 (body metrics): no weights or overrides; settings get the defaults migration 0007 gives existing rows.
+    const settings = isObj(data.settings) ? { height_cm: null, show_body_metrics: 1, ...data.settings } : data.settings;
+    data = { ...data, settings, body_weights: [], daily_activity_overrides: [] };
+    version = 4;
+  }
   return { file: { ...(raw as unknown as BackupFile), schemaVersion: version, data: data as BackupFile['data'] } };
 }
 
@@ -243,6 +249,7 @@ export function validateBackup(file: BackupFile, builtins: Builtins): { issues: 
   uniq('equipment_profiles', (r) => r.code as string, '器械代码');
   uniq('exercises', (r) => r.code as string, '动作代码');
   uniq('plans', (r) => r.template_code as string, '计划模板');
+  uniq('daily_activity_overrides', (r) => r.local_date as string, '热量手动值日期');
   uniq('plan_days', (r) => `${r.plan_id}#${r.position}`, '计划日位置');
   uniq('cardio_offers', (r) => r.strength_session_id as string, '有氧建议');
   uniq('exercise_favorites', (r) => r.exercise_id as string, '收藏');
@@ -502,9 +509,9 @@ export function csvText(v: string | null | undefined): string {
   const safe = /^[=+\-@\t\r]/.test(v) ? "'" + v : v;
   return '"' + safe.replace(/"/g, '""') + '"';
 }
-const csvNum = (v: number | null | undefined, digits?: number) => (v === null || v === undefined ? '' : digits === undefined ? String(v) : v.toFixed(digits).replace(/\.?0+$/, ''));
+export const csvNum = (v: number | null | undefined, digits?: number) => (v === null || v === undefined ? '' : digits === undefined ? String(v) : v.toFixed(digits).replace(/\.?0+$/, ''));
 const yesNo = (v: number | null) => (v ? '是' : '否');
-const BOM = '﻿';
+export const BOM = '﻿';
 
 const timeOf = (ms: number | null, tz: string) =>
   ms === null ? '' : new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(ms));

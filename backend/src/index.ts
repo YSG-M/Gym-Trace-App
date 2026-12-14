@@ -5,6 +5,7 @@ import { apiError, apiHeaders, httpsOnly, originGuard, requireSession } from './
 import { analyticsRoutes } from './routes/analytics';
 import { authRoutes } from './routes/auth';
 import { backupRoutes } from './routes/backup';
+import { bodyRoutes } from './routes/body';
 import { cardioRoutes } from './routes/cardio';
 import { mediaRoutes } from './routes/media';
 import { trainingRoutes } from './routes/training';
@@ -36,6 +37,7 @@ api.route('/', cardioRoutes);
 api.route('/', analyticsRoutes);
 api.route('/', backupRoutes);
 api.route('/', mediaRoutes);
+api.route('/', bodyRoutes);
 
 // OpenAPI contract: open in development, login required otherwise.
 api.use('/openapi.json', async (c, next) => (isDev(c.env) ? next() : requireSession(c, next)));

@@ -1,6 +1,5 @@
 .page {
   min-height: 100dvh;
-  background: var(--c-bg);
 }
 .center {
   display: flex;
@@ -21,10 +20,11 @@
   display: flex;
   align-items: center;
   gap: var(--s-2);
-  min-height: 60px;
+  min-height: calc(76px + env(safe-area-inset-top));
   padding: env(safe-area-inset-top) max(var(--s-4), env(safe-area-inset-right)) 0 max(var(--s-2), env(safe-area-inset-left));
-  background: var(--c-bg);
-  border-bottom: 1px solid var(--c-border);
+  background: var(--banner);
+  color: var(--c-banner-text);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
 }
 .back {
   display: inline-flex;
@@ -32,8 +32,9 @@
   justify-content: center;
   width: var(--touch);
   height: var(--touch);
-  border-radius: var(--radius);
-  color: var(--c-text-2);
+  border-radius: 50%;
+  color: var(--c-text);
+  background: white;
 }
 .titleBox {
   flex: 1;
@@ -46,7 +47,7 @@
 }
 .elapsed {
   font-size: var(--fs-small);
-  color: var(--c-text-2);
+  color: inherit;
 }
 .main {
   display: flex;
@@ -79,7 +80,7 @@
   background: var(--c-error);
 }
 .retry {
-  min-height: 32px;
+  min-height: var(--touch);
   padding: 0 var(--s-2);
   border: 1px solid var(--c-border);
   border-radius: var(--radius);
@@ -135,7 +136,7 @@
   min-height: 64px;
   padding: var(--s-2) max(var(--s-4), env(safe-area-inset-right)) calc(var(--s-2) + env(safe-area-inset-bottom)) max(var(--s-4), env(safe-area-inset-left));
   background: var(--c-surface);
-  border-top: 1px solid var(--c-border);
+  box-shadow: 0 -3px 18px rgb(0 0 0 / 5%);
 }
 .timer {
   display: flex;
@@ -146,7 +147,7 @@
 }
 .clock {
   flex: 1;
-  font-size: 22px;
+  font-size: clamp(18px, 6vw, 24px);
   font-weight: 700;
   color: var(--c-primary);
 }
@@ -158,8 +159,8 @@
   height: var(--touch);
   padding: 0 var(--s-2);
   border: 1px solid var(--c-border);
-  border-radius: var(--radius);
-  background: var(--c-surface);
+  border-radius: var(--pill);
+  background: var(--c-soft);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
@@ -174,4 +175,19 @@
 .cues {
   padding-left: 1.4em;
   color: var(--c-text-2);
+}
+
+@media (max-width: 360px) {
+  .timer { gap: var(--s-1); }
+  .tbtn { padding: 0 var(--s-1); }
+}
+
+@media (width < 900px) {
+  .top {
+    background: var(--page-gradient), var(--c-surface);
+    border-radius: 0;
+  }
+  .sync, .field > .muted {
+    color: var(--c-banner-text);
+  }
 }

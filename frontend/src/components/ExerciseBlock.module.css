@@ -1,6 +1,6 @@
 .block {
   background: var(--c-surface);
-  border: 1px solid var(--c-border);
+  box-shadow: var(--shadow);
   border-radius: var(--radius-lg);
   padding: var(--s-3) var(--s-3) var(--s-2);
 }
@@ -53,8 +53,8 @@
   height: var(--touch);
   margin: calc(-1 * var(--s-2)) calc(-1 * var(--s-2)) 0 0;
   border: 0;
-  border-radius: var(--radius);
-  background: transparent;
+  border-radius: 50%;
+  background: var(--c-soft);
   color: var(--c-text-2);
   cursor: pointer;
 }
@@ -100,7 +100,7 @@
 }
 .row {
   display: grid;
-  grid-template-columns: 40px minmax(52px, 1fr) minmax(56px, 128px) minmax(52px, 112px) var(--touch);
+  grid-template-columns: var(--touch) minmax(40px, 1fr) minmax(56px, 128px) minmax(52px, 112px) var(--touch);
   align-items: center;
   gap: var(--s-2);
   min-height: 52px;
@@ -116,8 +116,8 @@
   border-top: 1px solid var(--c-border);
 }
 .current {
-  background: #eef4f0;
-  box-shadow: inset 3px 0 0 var(--c-primary);
+  background: var(--c-mint);
+  box-shadow: inset 3px 0 0 var(--c-chart-1);
 }
 .done .prev,
 .done .setLabel {
@@ -128,7 +128,7 @@
   justify-self: center;
 }
 .setLabel {
-  min-width: 36px;
+  min-width: var(--touch);
   min-height: var(--touch);
   border: 0;
   border-radius: var(--radius);
@@ -172,7 +172,7 @@
   width: var(--touch);
   height: var(--touch);
   border: 1.5px solid var(--c-border);
-  border-radius: var(--radius);
+  border-radius: 50%;
   background: var(--c-surface);
   color: var(--c-text-2);
   cursor: pointer;
@@ -189,7 +189,7 @@
   padding: var(--s-1) var(--s-1) var(--s-2);
 }
 .stepper button {
-  min-height: 40px;
+  min-height: var(--touch);
   border: 1px solid var(--c-border);
   border-radius: var(--radius);
   background: var(--c-surface);
@@ -245,4 +245,9 @@
 }
 .link:hover {
   background: var(--c-bg);
+}
+
+@media (max-width: 360px) {
+  .row { gap: var(--s-1); }
+  .input { padding: 0 2px; }
 }

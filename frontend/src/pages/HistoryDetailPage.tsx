@@ -102,26 +102,26 @@ export function HistoryDetailPage() {
 
   return (
     <div className={styles.page}>
-      <Link to="/history" className={h.back}>
-        <ArrowLeft size={18} aria-hidden="true" /> 历史
-      </Link>
-      {location.state?.finished ? (
-        <p className={h.ok} role="status">
-          训练已完成并保存{location.state.advanced ? '，计划已推进到下一训练日' : ''}。
-        </p>
-      ) : null}
       <header className={styles.header}>
+        <Link to="/history" className={h.back}>
+          <ArrowLeft size={18} aria-hidden="true" /> 历史
+        </Link>
         <h1 className={styles.title}>{title}</h1>
         <p className={`${styles.sub} num`}>
           {formatLocalDate(w.localDate)}
           {w.isBackfill ? ' · 补录' : ` · ${formatTime(w.startedAt)}${w.endedAt ? `–${formatTime(w.endedAt)} · ${fmtClock(w.endedAt - w.startedAt)}` : ''}`}
         </p>
         {w.planName ? (
-          <p className={h.muted}>
+          <p className={styles.sub}>
             {w.planName}（第 {w.planVersion} 版）{w.advancedPlan ? ' · 推进了计划' : ''}
           </p>
         ) : null}
       </header>
+      {location.state?.finished ? (
+        <p className={h.ok} role="status">
+          训练已完成并保存{location.state.advanced ? '，计划已推进到下一训练日' : ''}。
+        </p>
+      ) : null}
 
       {!editing ? (
         <>

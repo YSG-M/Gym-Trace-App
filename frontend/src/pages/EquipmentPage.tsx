@@ -101,10 +101,10 @@ export function EquipmentPage() {
 
   return (
     <div className={styles.page}>
-      <Link to="/plan" className={q.back}>
-        <ArrowLeft size={18} aria-hidden="true" /> 计划
-      </Link>
       <header className={styles.header}>
+        <Link to="/plan" className={q.back}>
+          <ArrowLeft size={18} aria-hidden="true" /> 计划
+        </Link>
         <h1 className={styles.title}>器械设置</h1>
         <p className={styles.sub}>设置一次即可。改变刻度、器械编号或把手会开始一条新的可比历史，旧记录保持不变。</p>
       </header>

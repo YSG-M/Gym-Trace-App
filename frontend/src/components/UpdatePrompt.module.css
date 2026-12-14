@@ -5,8 +5,8 @@
   justify-content: space-between;
   gap: var(--s-2);
   padding: var(--s-3) var(--s-4);
-  margin-bottom: var(--s-4);
-  background: var(--c-surface);
+  margin-block: var(--s-3);
+  background: var(--c-sky);
   border: 1px solid var(--c-border);
   border-radius: var(--radius-lg);
   font-size: var(--fs-small);

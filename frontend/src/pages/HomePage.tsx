@@ -1,10 +1,11 @@
-import { Play } from 'lucide-react';
+import { CalendarDays, Dumbbell, Footprints, History, Play, Plus, Repeat2, Timer } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Alert } from '../components/Alert';
 import { Button } from '../components/Button';
 import { Modal } from '../components/Modal';
 import { StrengthCardio } from '../components/StrengthCardio';
+import { HomeBody } from '../components/body/HomeBody';
 import { WeekSummary } from '../components/WeekSummary';
 import { CARDIO_TYPES, typeLabel, type Cardio, type CardioHome, type CardioType } from '../lib/cardio';
 import { api, ApiError } from '../lib/api';
@@ -140,15 +141,15 @@ export function HomePage() {
   }
 
   const header = (
-    <header className={styles.header}>
+    <header className={`${styles.header} ${home.heading}`}>
       <h1 className={styles.title}>训练</h1>
-      <p className={styles.sub}>{formatLongDate(new Date())}</p>
+      <p className={home.date}><CalendarDays size={16} aria-hidden="true" />{formatLongDate(new Date())}</p>
     </header>
   );
 
   if (!data) {
     return (
-      <div className={styles.page}>
+      <div className={`${styles.page} ${home.dashboard}`}>
         {header}
         {loadError ? (
           <Alert
@@ -177,7 +178,7 @@ export function HomePage() {
   const enabled = (d: PlanDay) => d.exercises.filter((e) => e.enabled);
 
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${home.dashboard}`}>
       {header}
       {error ? <Alert>{error}</Alert> : null}
 
@@ -237,8 +238,8 @@ export function HomePage() {
               <h2 id="next-h" className={home.big}>
                 {dayTitle(next.name)}
               </h2>
-              <p className={`${styles.text} num`}>
-                {enabled(next).length} 个动作 · 约 {next.estMinutes} 分钟
+              <p className={home.metrics}>
+                <Dumbbell aria-hidden="true" /><strong>{enabled(next).length}</strong> 个动作 · 约 <Timer aria-hidden="true" /><strong>{next.estMinutes}</strong> 分钟
               </p>
               <p className={home.note}>
                 {next.cardioTargetSec ? `力量 + 有氧 ${Math.round(next.cardioTargetSec / 60)} 分钟。` : '只安排力量。'}
@@ -255,7 +256,7 @@ export function HomePage() {
                 ))}
               </ul>
               <Button block onClick={() => void start(next.id)} loading={busy}>
-                <Play size={18} aria-hidden="true" />
+                <Play size={18} fill="currentColor" aria-hidden="true" />
                 开始训练
               </Button>
             </>
@@ -266,10 +267,10 @@ export function HomePage() {
       {!draft ? (
         <section aria-label="其他训练方式" className={home.more}>
           <button type="button" className={home.link} onClick={() => setDialog('other')}>
-            改练其他训练日
+            <Repeat2 aria-hidden="true" />改练其他训练日
           </button>
           <button type="button" className={home.link} onClick={() => void start(null)} disabled={busy}>
-            自由训练
+            <Plus aria-hidden="true" />自由训练
           </button>
           <button
             type="button"
@@ -280,12 +281,12 @@ export function HomePage() {
               setDialog('backfill');
             }}
           >
-            补录训练
+            <History aria-hidden="true" />补录训练
           </button>
           {!cardioDraft ? (
             <>
               <button type="button" className={home.link} onClick={() => setDialog('cardio')}>
-                单独开始有氧
+                <Footprints aria-hidden="true" />单独开始有氧
               </button>
               <button
                 type="button"
@@ -295,7 +296,7 @@ export function HomePage() {
                   setDialog('cardioBackfill');
                 }}
               >
-                补录有氧
+                <History aria-hidden="true" />补录有氧
               </button>
             </>
           ) : null}
@@ -303,6 +304,7 @@ export function HomePage() {
       ) : null}
 
       <WeekSummary />
+      {session && <HomeBody csrf={session.csrfToken} />}
 
       {dialog === 'cardio' || dialog === 'cardioBackfill' ? (
         <Modal

@@ -1,16 +1,31 @@
 /* Design tokens (SPEC UI/UX). Components use CSS Modules + these variables. */
 :root {
-  --c-bg: #f6f7f4;
-  --c-surface: #ffffff;
-  --c-text: #202722;
-  --c-text-2: #606b63;
-  --c-border: #e1e6e0;
-  --c-primary: #285a43;
-  --c-primary-hover: #1f4836;
-  --c-success: #26734d;
-  --c-error: #b5473a;
-  --c-error-bg: #fbefed;
-  --c-chart-2: #557b93;
+  --c-bg: #eff1f2;
+  --c-surface: #fff;
+  --c-soft: #f4f5f6;
+  --c-text: #242526;
+  --c-text-2: #60636d;
+  --c-border: #e6e8ec;
+  --c-primary: #262627;
+  --c-primary-hover: #414144;
+  --c-success: #087348;
+  --c-mint: #e1f8eb;
+  --c-error: #aa3326;
+  --c-error-bg: #fff0ed;
+  --c-warm: #ff642f;
+  --c-peach: #fff0e8;
+  --c-chart-1: #008457;
+  --c-chart-2: #3764cf;
+  --c-sky: #edf3ff;
+  --c-banner-text: #101d18;
+  --banner: linear-gradient(90deg, #fe9f0f, #efa422 5%, #e1a92f 10%, #c1b041 20%,
+    #aeb448 25%, #9bb74e 30%, #87b954 35%, #6dbb59 40%, #4ebd5f 45%, #00bf63 50%);
+  --fade-distance: 920px;
+  --page-gradient:
+    linear-gradient(180deg, transparent, #ffffff12 14%, #ffffff61 39%, #ffffffc9 68%, white) top / 100% var(--fade-distance) no-repeat,
+    var(--banner) top / 100% var(--fade-distance) no-repeat;
+  --shadow: 0 3px 14px rgb(35 40 50 / 4%);
+  --pill: 999px;
 
   --s-1: 4px;
   --s-2: 8px;
@@ -19,21 +34,21 @@
   --s-5: 24px;
   --s-6: 32px;
 
-  --radius: 10px;
-  --radius-lg: 12px;
+  --radius: 14px;
+  --radius-lg: 26px;
   --touch: 44px;
 
-  --font: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
-  --fs-title: 24px;
-  --fs-section: 17px;
+  --font: ui-rounded, system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  --fs-title: 28px;
+  --fs-section: 18px;
   --fs-body: 15px;
   --fs-small: 13px;
 
   --content-max: 1100px;
   --input-max: 720px;
   --sidebar-w: 216px;
-  --bottom-nav-h: 56px;
-  --focus: 0 0 0 3px rgba(40, 90, 67, 0.35);
+  --bottom-nav-h: 68px;
+  --focus: 0 0 0 2px white, 0 0 0 4px var(--c-chart-2);
 }
 
 *,
@@ -53,7 +68,42 @@ body {
   font-family: var(--font);
   font-size: var(--fs-body);
   line-height: 1.55;
-  overflow-x: hidden;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* The gradient scrolls with the page, including the safe area above the title. */
+@media (width < 900px) {
+  body {
+    --shadow: 0 4px 18px #203d3410, 0 0 0 1px #18283208;
+    position: relative;
+    isolation: isolate;
+    min-height: 100dvh;
+    background: var(--c-surface);
+  }
+  body::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: min(100%, var(--fade-distance));
+    z-index: -1;
+    pointer-events: none;
+    background: var(--page-gradient);
+  }
+}
+
+/* Short pages can reach the end before the full gradient has scrolled away. */
+@supports (animation-timeline: scroll(root block)) {
+  @media (width < 900px) and (prefers-reduced-motion: no-preference) {
+    body::before {
+      animation: fade-to-paper linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+  @keyframes fade-to-paper {
+    0%, 60% { opacity: 1; }
+    100% { opacity: 0; }
+  }
 }
 
 h1,
@@ -74,7 +124,8 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid var(--c-primary);
+  outline: 2px solid var(--c-chart-2);
+  box-shadow: 0 0 0 2px white;
   outline-offset: 2px;
 }
 
@@ -98,4 +149,23 @@ a {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+input, select, textarea {
+  min-width: 0;
+  max-width: 100%;
+  scroll-margin-block: 90px 120px;
+}
+input::placeholder, textarea::placeholder {
+  color: var(--c-text-2);
+}
+:where(button, summary, a) {
+  touch-action: manipulation;
+}
+:where(button) {
+  min-height: var(--touch);
+  min-width: var(--touch);
+}
+:where(button:active:not(:disabled)) {
+  filter: brightness(.92);
 }

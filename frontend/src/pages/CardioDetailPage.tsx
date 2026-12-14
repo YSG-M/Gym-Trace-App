@@ -111,26 +111,26 @@ export function CardioDetailPage() {
 
   return (
     <div className={styles.page}>
-      <Link to="/history" className={h.back}>
-        <ArrowLeft size={18} aria-hidden="true" /> 历史
-      </Link>
-      {location.state?.finished ? (
-        <p className={h.ok} role="status">
-          有氧已保存。
-        </p>
-      ) : null}
       <header className={styles.header}>
+        <Link to="/history" className={h.back}>
+          <ArrowLeft size={18} aria-hidden="true" /> 历史
+        </Link>
         <h1 className={styles.title}>{typeLabel(c.type)}</h1>
         <p className={`${styles.sub} num`}>
           {formatLocalDate(c.localDate)}
           {c.isBackfill ? ' · 补录' : c.timer.startedAt !== null ? ` · ${formatTime(c.timer.startedAt)}` : ''}
         </p>
         {c.strength ? (
-          <p className={h.muted}>
+          <p className={styles.sub}>
             关联力量：<Link to={`/history/${c.strength.id}`}>{c.strength.dayName ? workoutTitle(c.strength.dayName) : '自由训练'}（{formatLocalDate(c.strength.localDate)}）</Link>
           </p>
         ) : null}
       </header>
+      {location.state?.finished ? (
+        <p className={h.ok} role="status">
+          有氧已保存。
+        </p>
+      ) : null}
 
       {!edit ? (
         <>

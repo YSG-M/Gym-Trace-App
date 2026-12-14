@@ -8,7 +8,8 @@ export const BACKUP_FORMAT = 'replog-backup';
 // timed exercises (workout_exercises.measure, workout_sets.duration_sec). v1 files are upgraded on import.
 // v3 (S06): exercise_media (metadata + local asset path/sha256 manifest; video FILES are not in the JSON),
 // creators, saved_videos, video_exercise_links. v1/v2 files are upgraded (empty media/favourites).
-export const BACKUP_SCHEMA_VERSION = 3;
+// v4 (body metrics, 2026-12-14): body_weights, daily_activity_overrides, settings height_cm + show_body_metrics.
+export const BACKUP_SCHEMA_VERSION = 4;
 /** Oldest backup version this build can upgrade and import. */
 export const MIN_SUPPORTED_VERSION = 1;
 export const MAX_BACKUP_BYTES = 8 * 1024 * 1024;
@@ -49,6 +50,8 @@ export const SETTINGS_COLS: Col[] = [
   oneOf('distance_unit', ['km']),
   int('cardio_target_sec', false, 1),
   text('focus_series', true),
+  int('height_cm', true, 100, 250),
+  bool('show_body_metrics'),
   int('updated_at'),
 ];
 
@@ -301,6 +304,24 @@ export const TABLES: TableSpec[] = [
   {
     table: 'video_exercise_links',
     cols: [id(), id('video_id'), id('exercise_id'), int('created_at')],
+  },
+  // ---- Body metrics (v4) ----
+  {
+    table: 'body_weights',
+    cols: [
+      id(),
+      { name: 'local_date', kind: 'date' },
+      int('recorded_at'),
+      int('weight_g', false, 20000, 300000),
+      text('note', true),
+      int('deleted_at', true),
+      int('created_at'),
+      int('updated_at'),
+    ],
+  },
+  {
+    table: 'daily_activity_overrides',
+    cols: [id(), { name: 'local_date', kind: 'date' }, int('kcal', false, 0, 10000), int('updated_at')],
   },
 ];
 

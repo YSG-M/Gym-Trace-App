@@ -2,10 +2,10 @@ import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Too
 import { fmtAxisDate } from '../../lib/analytics';
 import styles from './Charts.module.css';
 
-export const CHART_PRIMARY = '#285A43';
-export const CHART_SECONDARY = '#557B93';
-const GRID = '#E1E6E0';
-const AXIS = '#606B63';
+export const CHART_PRIMARY = 'var(--c-chart-1)';
+export const CHART_SECONDARY = 'var(--c-chart-2)';
+const GRID = 'var(--c-border)';
+const AXIS = 'var(--c-text-2)';
 
 export type TrendPoint = { x: number; y: number | null; lines: string[] };
 
@@ -34,7 +34,7 @@ export function TrendChart({
   return (
     <div className={styles.chart} style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={points} margin={{ top: 8, right: 12, bottom: 4, left: compact ? -16 : 0 }} accessibilityLayer>
+        <LineChart data={points} margin={{ top: 8, right: 12, bottom: 4, left: 6 }} accessibilityLayer>
           {!compact ? <CartesianGrid stroke={GRID} vertical={false} /> : null}
           <XAxis
             dataKey="x"
@@ -47,13 +47,15 @@ export function TrendChart({
             minTickGap={24}
           />
           <YAxis
+            orientation="right"
+            padding={{ top: 8, bottom: 8 }}
             tick={{ fill: AXIS, fontSize: 12 }}
             stroke={GRID}
             width={compact ? 40 : 48}
             domain={['auto', 'auto']}
             reversed={reversed}
             allowDecimals
-            label={compact ? undefined : { value: yLabel, angle: -90, position: 'insideLeft', fill: AXIS, fontSize: 12, dx: 6 }}
+            label={compact ? undefined : { value: yLabel, angle: -90, position: 'insideRight', fill: AXIS, fontSize: 12, dx: -6 }}
           />
           {baseline !== undefined && baseline !== null ? (
             <ReferenceLine y={baseline} stroke={CHART_SECONDARY} strokeDasharray="4 4" label={compact ? undefined : { value: '基线', position: 'insideTopRight', fill: CHART_SECONDARY, fontSize: 12 }} />
@@ -78,7 +80,7 @@ export function TrendChart({
             type="linear"
             dataKey="y"
             stroke={CHART_PRIMARY}
-            strokeWidth={2}
+            strokeWidth={2.5}
             connectNulls={false}
             dot={{ r: 4, fill: CHART_PRIMARY, stroke: CHART_PRIMARY }}
             activeDot={{ r: 7 }}

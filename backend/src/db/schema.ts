@@ -23,6 +23,9 @@ export const userSettings = sqliteTable('user_settings', {
   cardioTargetSec: integer('cardio_target_sec').notNull().default(1800),
   // S03: the one strength series (analytics series key) the home page shows a trend for. null = none chosen.
   focusSeries: text('focus_series'),
+  // Body metrics (2026-12-14): profile height (null = not entered) and whether body cards are shown.
+  heightCm: integer('height_cm'),
+  showBodyMetrics: integer('show_body_metrics', { mode: 'boolean' }).notNull().default(true),
   updatedAt: integer('updated_at').notNull(),
 });
 
@@ -531,4 +534,42 @@ export const videoExerciseLinks = sqliteTable(
     createdAt: integer('created_at').notNull(),
   },
   (t) => [uniqueIndex('video_exercise_links_uq').on(t.videoId, t.exerciseId), index('video_exercise_links_ex_idx').on(t.userId, t.exerciseId)],
+);
+
+// ---- Body metrics (2026-12-14, Docs/features/body-metrics.md) ----------------------------
+/** Weight log. Several entries per day are allowed; the day's value is the last one (recorded_at, id). */
+export const bodyWeights = sqliteTable(
+  'body_weights',
+  {
+    id: text('id').primaryKey(), // client UUID (idempotent create)
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id),
+    localDate: text('local_date').notNull(),
+    recordedAt: integer('recorded_at').notNull(),
+    weightG: integer('weight_g').notNull(), // integer grams
+    note: text('note'),
+    deletedAt: integer('deleted_at'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    index('body_weights_user_date_idx').on(t.userId, t.localDate, t.recordedAt),
+    check('body_weights_range', sql`weight_g >= 20000 AND weight_g <= 300000`),
+  ],
+);
+
+/** A manual activity-kcal total for one day; replaces that day's estimate. Absent row = use the estimate. */
+export const dailyActivityOverrides = sqliteTable(
+  'daily_activity_overrides',
+  {
+    id: text('id').primaryKey(), // stable UUID (kept when the day's value is changed)
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id),
+    localDate: text('local_date').notNull(),
+    kcal: integer('kcal').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [uniqueIndex('daily_activity_overrides_uq').on(t.userId, t.localDate), check('daily_activity_overrides_range', sql`kcal >= 0 AND kcal <= 10000`)],
 );

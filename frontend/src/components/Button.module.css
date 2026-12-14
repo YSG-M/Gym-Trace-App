@@ -5,7 +5,7 @@
   gap: var(--s-2);
   min-height: var(--touch);
   padding: 0 var(--s-4);
-  border-radius: var(--radius);
+  border-radius: var(--pill);
   border: 1px solid transparent;
   font-size: var(--fs-body);
   font-weight: 600;
@@ -28,12 +28,11 @@
   background: var(--c-primary-hover);
 }
 .secondary {
-  background: var(--c-surface);
-  border-color: var(--c-border);
+  background: var(--c-soft);
   color: var(--c-text);
 }
 .secondary:hover:not(:disabled) {
-  background: var(--c-bg);
+  background: var(--c-border);
 }
 .danger {
   background: var(--c-surface);
@@ -44,5 +43,7 @@
   background: var(--c-error-bg);
 }
 .block {
+  min-height: 50px;
+  font-size: 16px;
   width: 100%;
 }

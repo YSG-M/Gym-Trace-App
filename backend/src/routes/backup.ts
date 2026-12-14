@@ -6,6 +6,7 @@ import * as svc from '../backup/service';
 import { MAX_BACKUP_BYTES } from '../backup/spec';
 import { ErrorSchema } from '../training/schemas';
 import { HttpError } from '../training/service';
+import { weightCsv } from '../body/csv';
 
 const err = (description: string) => ({ content: { 'application/json': { schema: ErrorSchema } }, description });
 const json = <T extends z.ZodType>(schema: T, description: string) => ({ content: { 'application/json': { schema } }, description });
@@ -160,5 +161,21 @@ backupRoutes.openapi(
     const { from, to } = c.req.valid('query');
     const csv = await svc.cardioCsv(c.env, c.get('session').userId, from, to);
     return download(c, csv, 'text/csv; charset=utf-8', `replog-cardio-${from ?? 'all'}_${to ?? today()}.csv`) as never;
+  },
+);
+
+backupRoutes.openapi(
+  createRoute({
+    method: 'get',
+    path: '/export/weights.csv',
+    summary: 'Weight log as CSV (UTF-8 BOM, formula-safe), optional local-date range',
+    middleware: [requireSession, requireCsrf] as const,
+    request: { query: RangeQuery },
+    responses: { 200: file('text/csv', 'CSV (attachment)'), ...common },
+  }),
+  async (c) => {
+    const { from, to } = c.req.valid('query');
+    const csv = await weightCsv(c.env, c.get('session').userId, from, to);
+    return download(c, csv, 'text/csv; charset=utf-8', `replog-weights-${from ?? 'all'}_${to ?? today()}.csv`) as never;
   },
 );

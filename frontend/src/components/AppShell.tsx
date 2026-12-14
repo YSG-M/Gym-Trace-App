@@ -18,7 +18,7 @@ export function AppShell() {
   return (
     <div className={styles.shell}>
       <aside className={styles.sidebar} aria-label="主导航">
-        <div className={styles.brand}>RepLog</div>
+        <div className={styles.brand}><Dumbbell size={23} aria-hidden="true" />RepLog</div>
         <nav className={styles.sideNav}>
           {NAV.map(({ to, label, icon: Icon, end }) => (
             <NavLink key={to} to={to} end={end} className={navClass}>
@@ -34,7 +34,7 @@ export function AppShell() {
       </aside>
 
       <header className={styles.topbar}>
-        <span className={styles.brand}>RepLog</span>
+        <span className={styles.brand}><Dumbbell size={23} aria-hidden="true" />RepLog</span>
         <NavLink to="/settings" className={styles.iconLink} aria-label="设置">
           <Settings size={22} aria-hidden="true" />
         </NavLink>

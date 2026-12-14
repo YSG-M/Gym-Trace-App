@@ -116,7 +116,7 @@
 }
 .chipX {
   min-width: 32px;
-  min-height: 32px;
+  min-height: var(--touch);
   border: 0;
   background: none;
   color: var(--c-text-2);

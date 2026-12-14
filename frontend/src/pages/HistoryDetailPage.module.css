@@ -11,7 +11,7 @@
   padding: var(--s-3) var(--s-4);
   border: 1px solid var(--c-success);
   border-radius: var(--radius);
-  background: #edf6f0;
+  background: var(--c-mint);
   color: var(--c-success);
   font-weight: 500;
 }
@@ -30,7 +30,7 @@
   grid-template-columns: 40px 1fr auto;
   gap: var(--s-2);
   align-items: center;
-  min-height: 36px;
+  min-height: var(--touch);
   border-bottom: 1px solid var(--c-border);
 }
 .sets li:last-child {

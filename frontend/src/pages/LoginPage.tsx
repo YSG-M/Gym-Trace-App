@@ -1,3 +1,4 @@
+import { Dumbbell } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import { Alert } from '../components/Alert';
@@ -44,7 +45,7 @@ export function LoginPage() {
   return (
     <div className={styles.page}>
       <form className={styles.card} onSubmit={onSubmit} noValidate>
-        <h1 className={styles.title}>RepLog</h1>
+        <h1 className={styles.title}><Dumbbell aria-hidden="true" />RepLog</h1>
         <TextField
           label="账号"
           name="username"

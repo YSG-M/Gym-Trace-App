@@ -6,6 +6,11 @@
   justify-content: center;
   padding: var(--s-4);
 }
+@media (min-width: 900px) {
+  .page {
+    background: var(--banner) top / 100% 43% no-repeat;
+  }
+}
 .card {
   width: 100%;
   max-width: 380px;
@@ -14,10 +19,14 @@
   gap: var(--s-4);
   padding: var(--s-6) var(--s-5);
   background: var(--c-surface);
-  border: 1px solid var(--c-border);
+  box-shadow: var(--shadow);
   border-radius: var(--radius-lg);
 }
 .title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
   font-size: var(--fs-title);
   font-weight: 700;
   color: var(--c-primary);
@@ -28,4 +37,13 @@
   .card {
     padding: var(--s-5) var(--s-4);
   }
+}
+
+.title svg {
+  background: var(--c-primary);
+  color: white;
+  width: 46px;
+  height: 46px;
+  padding: 10px;
+  border-radius: 50%;
 }
