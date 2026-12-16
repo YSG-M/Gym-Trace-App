@@ -138,6 +138,22 @@ export const exerciseFavorites = sqliteTable(
   (t) => [uniqueIndex('exercise_favorites_uq').on(t.userId, t.exerciseId)],
 );
 
+/** Built-in exercises a user archived (built-ins are shared rows, so their archive state is per user here). */
+export const exerciseHidden = sqliteTable(
+  'exercise_hidden',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id),
+    exerciseId: text('exercise_id')
+      .notNull()
+      .references(() => exercises.id),
+    hiddenAt: integer('hidden_at').notNull(),
+  },
+  (t) => [uniqueIndex('exercise_hidden_uq').on(t.userId, t.exerciseId)],
+);
+
 export const plans = sqliteTable(
   'plans',
   {

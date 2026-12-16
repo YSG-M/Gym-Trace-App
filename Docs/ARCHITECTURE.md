@@ -90,8 +90,13 @@ The user does not want manual kcal entry and the web app cannot sync it, so the 
 override table and the UI were removed (migration 0008 drops the table; old cardio `device_kcal` values
 are kept as history). S07 load suggestions follow the stage doc's conservative rules, are computed on
 read for drafts (no stored suggestions), and need a one-tap effort check per exercise; equipment
-carries its own smallest step (defaults by kind). Backup contract v5. Specs:
+carries its own smallest step (defaults by kind). Backup contract v5 (v6 since archive-builtins). Specs:
 Docs/features/remove-activity-kcal.md, Docs/features/progression.md.
+
+- 2026-12-16: built-in exercises can be archived per user. Built-ins stay shared, read-only rows; the per-user
+  state lives in `exercise_hidden` (migration 0009) and is merged into `archived_at` by `loadExercises`, so every
+  archived check works unchanged. Rejected: per-user editable copies of built-ins (larger change, same benefit as
+  "new custom exercise"). Backup contract v6. Spec: Docs/features/archive-builtins.md.
 
 ## 9. Known structural debt
 - frontend/src/pages/PlanPage.tsx (857 lines), ProgressPage.tsx (819) exceed

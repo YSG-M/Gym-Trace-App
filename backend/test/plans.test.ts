@@ -458,7 +458,7 @@ describe('S05 backup', () => {
     const c = await client();
     await richAccount(c);
     const exp = (await c.get('/backup/export')).body;
-    expect(exp.schemaVersion).toBe(5);
+    expect(exp.schemaVersion).toBe(6);
     expect(exp.data.exercise_favorites).toHaveLength(1);
     expect(exp.data.exercises[0]).toMatchObject({ measure: 'reps', name_en: 'DB Bent-over Row' });
     expect(exp.data.plan_days.some((d: any) => d.cardio_target_sec === 900 && d.cardio_type === 'treadmill_walk')).toBe(true);
@@ -500,7 +500,7 @@ describe('S05 backup', () => {
     for (const r of v1.data.workout_sets) delete r.duration_sec;
     const pv = await c.post('/backup/import/preview', { backup: v1 });
     expect(pv.status, JSON.stringify(pv.body)).toBe(200);
-    expect(pv.body.schemaVersion).toBe(5); // upgraded v1 → v2 → v3 → v4 → v5
+    expect(pv.body.schemaVersion).toBe(6); // upgraded v1 → v2 → v3 → v4 → v5 → v6
     const r = await c.post('/backup/import', { confirm: true, backup: v1 });
     expect(r.status, JSON.stringify(r.body)).toBe(200);
     c.setEpoch(r.body.epoch);

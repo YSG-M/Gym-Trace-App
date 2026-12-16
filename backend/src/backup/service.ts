@@ -109,7 +109,15 @@ export function upgradeBackup(raw: unknown): { file: BackupFile } | { error: str
     data = { ...data, settings, body_weights: [], daily_activity_overrides: [] };
     version = 4;
   }
-  if (version === 4) data = upgradeV4toV5(data);
+  if (version === 4) {
+    data = upgradeV4toV5(data);
+    version = 5;
+  }
+  if (version === 5) {
+    // v5 → v6: built-ins could not be archived before, so none are hidden.
+    data = { ...data, exercise_hidden: [] };
+    version = 6;
+  }
   return { file: { ...(raw as unknown as BackupFile), schemaVersion: BACKUP_SCHEMA_VERSION, data: data as BackupFile['data'] } };
 }
 
@@ -275,6 +283,7 @@ export function validateBackup(file: BackupFile, builtins: Builtins): { issues: 
   uniq('plan_days', (r) => `${r.plan_id}#${r.position}`, '计划日位置');
   uniq('cardio_offers', (r) => r.strength_session_id as string, '有氧建议');
   uniq('exercise_favorites', (r) => r.exercise_id as string, '收藏');
+  uniq('exercise_hidden', (r) => r.exercise_id as string, '已归档内置动作');
   for (const r of data.exercises) {
     if (builtins.ids.has(r.id as string)) issues.add(`exercises：自定义动作 id 与内置动作冲突（${r.id}）`);
     if (builtins.codes.has(r.code as string)) issues.add(`exercises：自定义动作代码与内置动作冲突（${r.code}）`);
@@ -290,6 +299,7 @@ export function validateBackup(file: BackupFile, builtins: Builtins): { issues: 
   ref('plan_day_exercises', 'plan_day_id', days, '计划日');
   ref('plan_day_exercises', 'exercise_id', exerciseIds, '动作');
   ref('exercise_favorites', 'exercise_id', exerciseIds, '动作');
+  ref('exercise_hidden', 'exercise_id', builtins.ids, '内置动作'); // custom exercises use their own archived_at
   ref('plans', 'last_advanced_session_id', sessions, '训练');
   ref('workout_sessions', 'plan_id', plans, '计划');
   ref('workout_sessions', 'plan_day_id', days, '计划日');

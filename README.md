@@ -258,8 +258,8 @@ Bottom navigation on phones (sidebar on desktop): **训练 / 计划 / 动作 / �
     If statistics fail to load, training is unaffected.
 - **Data and backup (S04, 设置 → 数据与备份):**
   - 下载完整备份: one JSON file with settings, equipment, plans, custom exercises, favourites, every workout and
-    set, drafts, cardio and cardio suggestions (`format: replog-backup`, `schemaVersion: 5` since 2026-12-16, with teaching links, media registrations (path + sha256, never the video files), creators and saved videos; older
-    version-1 to 4 files are upgraded on import). No password, session, key, log or
+    set, drafts, cardio and cardio suggestions (`format: replog-backup`, `schemaVersion: 6` since 2026-12-16 (archived built-in exercises), with teaching links, media registrations (path + sha256, never the video files), creators and saved videos; older
+    version-1 to 5 files are upgraded on import). No password, session, key, log or
     machine path. Drafts that exist only in this browser are **not** in it: the page warns when this device
     holds unsynced edits.
   - CSV (opens in Excel, UTF-8 with BOM): 力量逐组 CSV (one row per set: date, plan day, exercise, equipment,

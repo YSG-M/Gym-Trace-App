@@ -64,6 +64,13 @@
       "when": 1797396584201,
       "tag": "0008_s07_progression_drop_kcal",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1797410835202,
+      "tag": "0009_hidden_builtin_exercises",
+      "breakpoints": true
     }
   ]
 }

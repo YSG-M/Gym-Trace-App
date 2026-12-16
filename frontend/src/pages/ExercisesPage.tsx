@@ -300,20 +300,17 @@ export function ExerciseDetailPage() {
           </Link>
         ) : null}
       </section>
-      {e.custom ? (
-        <div className={x.toolbar}>
-          {!e.archived ? (
-            <Link to={`/exercises/${e.id}/edit`} className={x.toolLink}>
-              编辑
-            </Link>
-          ) : null}
-          <Button variant="secondary" loading={busy} onClick={() => void archive(!e.archived)}>
-            {e.archived ? '取消归档' : '归档'}
-          </Button>
-        </div>
-      ) : (
-        <p className={x.meta}>内置动作不能修改；可以新建一个自定义动作。</p>
-      )}
+      <div className={x.toolbar}>
+        {e.custom && !e.archived ? (
+          <Link to={`/exercises/${e.id}/edit`} className={x.toolLink}>
+            编辑
+          </Link>
+        ) : null}
+        <Button variant="secondary" loading={busy} onClick={() => void archive(!e.archived)}>
+          {e.archived ? '取消归档' : '归档'}
+        </Button>
+      </div>
+      {e.custom ? null : <p className={x.meta}>内置动作不能编辑，可以归档：归档后不在动作库列表里显示，也不能加入计划，记录保留，随时可取消归档。</p>}
     </div>
   );
 }

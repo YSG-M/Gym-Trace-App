@@ -412,20 +412,33 @@ export async function createExercise(env: Env, userId: string, x: ExerciseInput,
   return id;
 }
 
-async function ownCustom(env: Env, userId: string, id: string) {
+async function ownOrBuiltin(env: Env, userId: string, id: string) {
   const e = await env.DB.prepare('SELECT * FROM exercises WHERE id = ?').bind(id).first<ExerciseRow>();
   if (!e || (e.user_id !== null && e.user_id !== userId)) throw new HttpError(404, 'not_found', '动作不存在');
-  if (e.user_id === null) throw new HttpError(422, 'builtin', '内置动作不能修改；可以新建自定义动作');
   return e;
 }
 
+/** Built-ins are shared rows: archiving one is recorded per user in exercise_hidden; the row itself never changes. */
+async function setBuiltinArchived(env: Env, userId: string, exerciseId: string, archived: boolean, now: number) {
+  if (archived) {
+    await env.DB.prepare('INSERT OR IGNORE INTO exercise_hidden (id, user_id, exercise_id, hidden_at) VALUES (?, ?, ?, ?)').bind(crypto.randomUUID(), userId, exerciseId, now).run();
+  } else {
+    await env.DB.prepare('DELETE FROM exercise_hidden WHERE user_id = ? AND exercise_id = ?').bind(userId, exerciseId).run();
+  }
+}
+
 /**
- * Edits or archives a custom exercise. Workouts keep their own snapshot (name, load convention, comparison key),
- * so history never changes. Referenced exercises are only archived, never deleted.
+ * Edits or archives a custom exercise; a built-in can only be archived (per user). Workouts keep their own snapshot
+ * (name, load convention, comparison key), so history never changes. Referenced exercises are only archived, never deleted.
  */
 export async function patchExercise(env: Env, userId: string, id: string, p: Partial<ExerciseInput> & { archived?: boolean }, now: number) {
-  const e = await ownCustom(env, userId, id);
+  const e = await ownOrBuiltin(env, userId, id);
   const { archived, ...rest } = p;
+  if (e.user_id === null) {
+    if (Object.keys(rest).length) throw new HttpError(422, 'builtin', '内置动作不能修改，只能归档；可以新建自定义动作');
+    if (archived !== undefined) await setBuiltinArchived(env, userId, id, archived, now);
+    return;
+  }
   if (Object.keys(rest).length) {
     const parse = (s: string) => JSON.parse(s) as string[];
     const exs = await loadExercises(env, userId);

@@ -110,7 +110,7 @@ describe('body metrics: API', () => {
     await c.put('/settings/profile', { heightCm: 180, showBodyMetrics: false });
     await addWeight(c, d, 80.5, '=cmd');
     const exp = (await c.get('/backup/export')).body;
-    expect(exp.schemaVersion).toBe(5);
+    expect(exp.schemaVersion).toBe(6);
     expect(exp.data.body_weights).toHaveLength(1);
     expect(exp.data).not.toHaveProperty('daily_activity_overrides');
     expect(exp.data.settings).toMatchObject({ height_cm: 180, show_body_metrics: 0 });

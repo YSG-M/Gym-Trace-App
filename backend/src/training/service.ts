@@ -233,9 +233,18 @@ export async function loadEquipment(env: Env, userId: string): Promise<Map<strin
   const r = await env.DB.prepare('SELECT * FROM equipment_profiles WHERE user_id = ? ORDER BY rowid').bind(userId).all<EquipRow>();
   return new Map(r.results.map((e) => [e.code, e]));
 }
+/**
+ * The user's view of the exercise table: built-ins plus their own custom exercises. A built-in the user archived
+ * (exercise_hidden) comes back with archived_at set, so every archived check treats it like an archived custom one.
+ */
 export async function loadExercises(env: Env, userId: string): Promise<ExerciseRow[]> {
-  const r = await env.DB.prepare('SELECT * FROM exercises WHERE user_id IS NULL OR user_id = ? ORDER BY rowid').bind(userId).all<ExerciseRow>();
-  return r.results;
+  const r = await env.DB.prepare(
+    `SELECT e.*, h.hidden_at AS hidden_at FROM exercises e LEFT JOIN exercise_hidden h ON h.exercise_id = e.id AND h.user_id = ?1
+     WHERE e.user_id IS NULL OR e.user_id = ?1 ORDER BY e.rowid`,
+  )
+    .bind(userId)
+    .all<ExerciseRow & { hidden_at: number | null }>();
+  return r.results.map(({ hidden_at, ...e }) => (e.user_id === null ? { ...e, archived_at: hidden_at } : e));
 }
 export const exerciseAvailable = (ex: ExerciseRow, eq: Map<string, EquipRow>) =>
   ex.archived_at === null &&
