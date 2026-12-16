@@ -7,7 +7,9 @@ import { CollectionsPage } from './pages/CollectionsPage';
 import { DataPage } from './pages/DataPage';
 import { RequireAuth } from './components/RequireAuth';
 import { EquipmentPage } from './pages/EquipmentPage';
-import { ExerciseDetailPage, ExerciseFormPage, ExercisesPage } from './pages/ExercisesPage';
+import { ExerciseDetailPage, ExercisesPage } from './pages/ExercisesPage';
+import { ExerciseFormPage } from './pages/ExerciseFormPage';
+import { ReferencePage } from './pages/ReferencePage';
 import { HistoryDetailPage } from './pages/HistoryDetailPage';
 import { HistoryPage } from './pages/HistoryPage';
 import { HomePage } from './pages/HomePage';
@@ -34,6 +36,7 @@ export function App() {
           <Route path="plan/:planId" element={<PlanPage />} />
           <Route path="exercises" element={<ExercisesPage />} />
           <Route path="exercises/new" element={<ExerciseFormPage />} />
+          <Route path="exercises/reference" element={<ReferencePage />} />
           <Route path="exercises/:id" element={<ExerciseDetailPage />} />
           <Route path="exercises/:id/edit" element={<ExerciseFormPage />} />
           <Route path="collections" element={<CollectionsPage />} />

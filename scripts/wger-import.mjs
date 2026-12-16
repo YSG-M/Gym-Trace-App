@@ -100,6 +100,12 @@ function rec(e, measure) {
   return compound ? { sets: 3, min: 8, max: 12, restSec: 90 } : { sets: 3, min: 10, max: 15, restSec: 60 };
 }
 
+/** Default dumbbells per set: one for single-arm/single-dumbbell names, otherwise one per hand. */
+const ONE_DUMBBELL = /single|one[- ]arm|unilateral|goblet|concentration|kickback/i;
+
+// zh.json entries may correct the wger data: primaryMuscles, secondaryMuscles (wger uses one "shoulders"
+// id for all delts), equipmentCode (null = 徒手), weightMode, multiplier (1|2), measure ('duration').
+// Limits match the exercise form (ExerciseInputSchema): aliases ≤ 5 × 20 chars, nameEn ≤ 60, cues ≤ 5 × 80.
 function build(src, zhPath, out) {
   const source = readJson(src);
   const zh = readJson(zhPath);
@@ -108,17 +114,23 @@ function build(src, zhPath, out) {
     const t = zh[e.uuid];
     if (!t) continue;
     const measure = t.measure === 'duration' ? 'duration' : 'reps';
+    const primaryMuscles = t.primaryMuscles ?? e.primaryMuscles;
+    const secondaryMuscles = (t.secondaryMuscles ?? e.secondaryMuscles).filter((m) => !primaryMuscles.includes(m));
+    const equipmentCode = 'equipmentCode' in t ? t.equipmentCode : e.equipmentCode;
+    const weightMode = t.weightMode ?? e.weightMode;
+    const aliases = [...new Set([...(t.aliases ?? []), ...e.aliasesEn])].filter((a) => a !== t.name && a.length <= 20).slice(0, 5);
     rows.push({
       id: e.uuid,
       name: t.name,
-      nameEn: e.nameEn,
-      aliases: [...new Set([...(t.aliases ?? []), ...e.aliasesEn])].filter((a) => a !== t.name),
-      primaryMuscles: e.primaryMuscles,
-      secondaryMuscles: e.secondaryMuscles.filter((m) => !e.primaryMuscles.includes(m)),
-      equipmentCode: e.equipmentCode,
-      weightMode: t.weightMode ?? e.weightMode,
+      nameEn: e.nameEn.slice(0, 60),
+      aliases,
+      primaryMuscles,
+      secondaryMuscles,
+      equipmentCode,
+      weightMode,
+      multiplier: weightMode === 'dumbbell_each' ? (t.multiplier ?? (ONE_DUMBBELL.test(e.nameEn) ? 1 : 2)) : 1,
       measure,
-      rec: rec(e, measure),
+      rec: rec({ primaryMuscles, secondaryMuscles }, measure),
       cues: (t.cues ?? []).slice(0, 5),
       license: e.license,
       author: e.author,

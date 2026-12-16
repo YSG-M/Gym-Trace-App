@@ -1,0 +1,59 @@
+/* Rows stack: name/action line, optional error, optional details. Beats `.list > li` (row layout). */
+ul > li.row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--s-1);
+}
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.nameButton {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.add {
+  flex: none;
+}
+.state {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  color: var(--c-text-2);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius);
+  background: var(--c-soft);
+}
+.details p {
+  margin: 0;
+}
+.cues {
+  margin: 0;
+  padding-left: 1.2em;
+}
+.error {
+  margin: 0;
+  color: var(--c-warm);
+  font-size: var(--fs-small);
+}

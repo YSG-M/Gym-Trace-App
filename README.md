@@ -466,7 +466,7 @@ Gym-Trace-App/
 │   ├── sw-template.js    # service worker source; the build writes dist/client/sw.js with the precache list
 │   └── src/              # React app: pages/, components/, lib/ (api, auth, draftStore, pwa, draft hooks), styles/
 ├── tests/e2e/            # Playwright tests
-├── scripts/              # e2e-server.mjs (isolated Playwright server), deploy.mjs, d1-backup.mjs, make-icons.mjs, media-register.mjs (S06)
+├── scripts/              # e2e-server.mjs (isolated Playwright server), deploy.mjs, d1-backup.mjs, make-icons.mjs, media-register.mjs (S06), wger-import.mjs + wger/zh.json (exercise reference)
 ├── Docs/                 # design docs (SPEC, stage plans, progress)
 ├── wrangler.jsonc        # Worker + D1 config, non-secret vars
 ├── vite.config.ts        # Vite + React + Cloudflare plugin
@@ -496,6 +496,7 @@ Gym-Trace-App/
 | `npm run deploy` | Build, check the output for local secret files, migrate remote D1, deploy |
 | `npm run backup:d1` | Dump the production D1 to `../gym-trace-backups/` (see [Backups](#backups-operations)) |
 | `node scripts/make-icons.mjs` | Re-render the PNG app icons from the favicon design |
+| `node scripts/wger-import.mjs extract … / build …` | Rebuild the exercise reference (`frontend/src/data/exercise-reference.json`) from a wger checkout and `scripts/wger/zh.json`; usage in the script header |
 | `npm run cf:login` | Log Wrangler in to your Cloudflare account (opens a browser) |
 | `npm run cf:whoami` | Show which Cloudflare account Wrangler is using |
 | `npm run cf:logout` | Log Wrangler out |

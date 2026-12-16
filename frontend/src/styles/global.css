@@ -98,9 +98,12 @@ body {
     body {
       --scroll-fade: fade-to-paper linear both;
     }
+    /* Range in scrolled pixels, not as a share of the page: expanding a section makes the page taller,
+       and a share-based fade would jump back to full colour at the same scroll position. */
     body::before {
       animation: var(--scroll-fade);
       animation-timeline: scroll(root block);
+      animation-range: 0 var(--fade-distance);
     }
   }
   @keyframes fade-to-paper {

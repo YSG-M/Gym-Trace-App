@@ -34,8 +34,9 @@ Worker: Hono app (backend/src/index.ts) → routes/* → <domain>/service.ts →
 | DB schema | backend/src/db/schema.ts, backend/migrations | tables; migrations are append-only |
 | Frontend shell | frontend/src/App.tsx, components/AppShell.tsx | routes, navigation |
 | Frontend pages | frontend/src/pages | one page per route (logic + markup together today) |
-| Frontend components | frontend/src/components | shared UI pieces, charts |
-| Frontend lib | frontend/src/lib | API client and per-domain calls, auth context, drafts, dates, PWA; `body.ts` = body-metrics calls + form validation; `progression.ts` S07 helpers; `bodyParts.ts` body-part grouping; `sectionState.ts` remembered open/closed sections (localStorage, view preference only) |
+| Frontend components | frontend/src/components | shared UI pieces, charts; `ExerciseNameSuggest.tsx` = 名称 field with suggestions (new-exercise form only) |
+| Frontend data | frontend/src/data | static, generated data shipped with the app: `exercise-reference.json` (wger-derived, CC-BY-SA, built by `scripts/wger-import.mjs` from `scripts/wger/zh.json`; lazy chunk, never fetched from wger at runtime) |
+| Frontend lib | frontend/src/lib | API client and per-domain calls, auth context, drafts, dates, PWA; `body.ts` = body-metrics calls + form validation; `progression.ts` S07 helpers; `bodyParts.ts` body-part grouping; `sectionState.ts` remembered open/closed sections (localStorage, view preference only); `exerciseReference.ts` lazy load + name matching + form fill + API body for the wger reference (autofill and the 参考动作 page `/exercises/reference`) |
 | Styles | frontend/src/styles/global.css + `*.module.css` | design tokens (CSS variables) and component styles |
 
 ## 4. Dependency direction
@@ -93,7 +94,7 @@ carries its own smallest step (defaults by kind). Backup contract v5. Specs:
 Docs/features/remove-activity-kcal.md, Docs/features/progression.md.
 
 ## 9. Known structural debt
-- frontend/src/pages/PlanPage.tsx (857 lines), ProgressPage.tsx (819), ExercisesPage.tsx (580) exceed
-  the ~500-line limit; pages mix data logic and markup. Split when next touched.
+- frontend/src/pages/PlanPage.tsx (857 lines), ProgressPage.tsx (819) exceed
+  the ~500-line limit (ExercisesPage.tsx split 2026-12-16: form → ExerciseFormPage.tsx, helpers → exerciseShared.tsx); pages mix data logic and markup. Split when next touched.
 - backend/src/backup/service.ts (~640 lines) and backend/src/training/service.ts (1206 lines) exceed it;
   new export code goes to the owning domain (e.g. body/csv.ts) instead.

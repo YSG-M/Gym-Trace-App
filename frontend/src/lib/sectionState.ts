@@ -2,7 +2,7 @@
 // (Docs/features/collapsible-sections.md). Not synced: it is a view preference, not data.
 import { useCallback, useState } from 'react';
 
-export type SectionScope = 'exercises' | 'plan';
+export type SectionScope = 'exercises' | 'plan' | 'reference';
 const key = (scope: SectionScope) => `replog.sections.v1.${scope}`;
 
 function load(scope: SectionScope): Record<string, boolean> {

@@ -66,3 +66,22 @@ test('计划: a collapsed day stays collapsed after reload, others stay open', a
   await page.setViewportSize({ width: 320, height: 700 });
   await noHorizontalScroll(page);
 });
+
+test('page gradient does not jump when a section is opened (fade follows scrolled pixels)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await login(page);
+  await page.goto('/exercises');
+  const list = page.getByRole('group', { name: '动作列表' });
+  const part = (p: string) => list.getByRole('button', { name: new RegExp(`^${p} \\d+$`) });
+  for (const p of ['胸', '背', '肩']) if ((await part(p).getAttribute('aria-expanded')) === 'false') await part(p).click();
+  const opacity = () => page.evaluate(() => Number(getComputedStyle(document.body, '::before').opacity));
+  await page.evaluate(() => window.scrollTo(0, 700));
+  // Fade runs over scrolled pixels 552–920 (60–100 % of 920 px): at 700 px the opacity is 1 − (700/920 − 0.6)/0.4.
+  const expected = 1 - (700 / 920 - 0.6) / 0.4;
+  await expect.poll(opacity).toBeCloseTo(expected, 2);
+  await part('腿臀').evaluate((b: HTMLElement) => b.click()); // no scroll-into-view
+  await expect(part('腿臀')).toHaveAttribute('aria-expanded', 'true');
+  expect(await page.evaluate(() => scrollY)).toBe(700);
+  await page.waitForTimeout(100); // a share-based fade would have jumped by now
+  expect(await opacity()).toBeCloseTo(expected, 2);
+});

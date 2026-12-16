@@ -1,6 +1,6 @@
 # Feature: exercise reference from wger + name-based autofill
 
-Status: **open questions answered by the user 2026-12-16; to start after S07 is delivered.**
+Status: **delivered for review 2026-12-16** (not deployed, not committed). As built: see "Delivered" at the end.
 
 ## Goal
 When the user creates a custom exercise, typing a name should find matching exercises and fill the
@@ -17,10 +17,10 @@ form (muscles, equipment, load mode, recommendation, cues) so nothing has to be 
   Press). With the user's equipment (dumbbells, cables, pull-up bar, bodyweight, bench) about 330
   exercises are usable, plus the machine ones.
 
-## Proposed behaviour (to confirm)
+## Behaviour (confirmed 2026-12-16; deviations listed under "Delivered")
 1. A one-off script (`scripts/wger-import.mjs`, run by Claude, not at runtime) reads the wger
    fixtures, keeps the selected subset, maps muscles and equipment to RepLog names, and writes a
-   reviewed data file `backend/src/training/reference.json` with Chinese names, aliases (English name
+   reviewed data file `frontend/src/data/exercise-reference.json` (lazy-loaded chunk) with Chinese names, aliases (English name
    kept as alias), muscles, equipment code, load mode, measure, and up to 5 Chinese cues, plus each
    entry's licence and author.
 2. New exercise form: typing in 名称 shows up to 8 matches from the built-in library **and** the
@@ -48,3 +48,31 @@ Images/videos from wger, the wger API at runtime, nutrition, adding all 872 to t
 3. The data file has a licence and author for every entry; the form shows the wger attribution. (unit test + manual)
 4. No request leaves the app during search. (Playwright network check)
 5. `npm run check` and `npm run test:e2e` pass.
+
+## Delivered (2026-12-16)
+- **Data**: 89 hand-picked wger exercises (of 347 extracted), translated in `scripts/wger/zh.json`
+  (keyed by wger uuid; may correct muscles, equipment, load mode, dumbbell count, timed measure because
+  wger has one "shoulders" muscle id and sparse equipment tags). Left out: duplicates of built-in exercises
+  (they are found as library matches instead), stretches/foam rolling/mobility, entries whose source text is
+  not English or is too vague, gear the user does not have (TRX, bands, barbell, Smith/hack machines, dip bars,
+  ab wheel, machines other than the user's), and exercises that need a bench (bench not confirmed). Bench
+  exercises can be added later once the bench is confirmed. Cues are short Chinese cues written per exercise,
+  checked against the wger description.
+- **Form**: new-exercise form only. The 名称 field lists up to 8 suggestions: up to 3 exercises already in the
+  library (link "动作库已有 · 查看", no fill, avoids duplicates) and reference matches (exact > prefix >
+  contains over Chinese name, aliases, English name). A pick fills name, English name, aliases, muscles,
+  equipment (only if confirmed; otherwise left empty with a note naming the source equipment), record type,
+  load mode, dumbbell count, sets/reps/rest and cues; 常见错误 is kept. A status line names the wger entry,
+  its licence and author; the attribution line with a link to wger.de sits above 保存.
+- **Code**: `frontend/src/lib/exerciseReference.ts` (lazy load, matching, fill),
+  `frontend/src/components/ExerciseNameSuggest.tsx` (+ .module.css), `frontend/src/pages/ExerciseFormPage.tsx`
+  (split out of ExercisesPage.tsx, helpers in `exerciseShared.tsx`).
+
+## Acceptance results (2026-12-16)
+1. Pass — e2e `tests/e2e/exercise-reference.spec.ts`: 侧平举 / lateral → built-in link, 腿举 → 蹬腿机提踵;
+   warm search shows results < 200 ms in desktop Chromium at 320 px. A real phone is not measured.
+2. Pass — same spec: picking 哑铃前蹲 fills every listed field (dumbbells confirmed); 靠墙静蹲 switches to 计时.
+3. Pass — Vitest `backend/test/exercise-reference.test.ts`: licence + author on every entry, every pick makes a
+   body that `ExerciseInputSchema` accepts with known equipment codes; attribution checked in e2e and screenshots.
+4. Pass — e2e records every request during search: none outside the app origin.
+5. Pass — `npm run check` (Vitest 125/125, build ok), `npm run test:e2e` 47/47.
