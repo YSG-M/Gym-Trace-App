@@ -149,8 +149,8 @@ details .body li{margin:3px 0}
 const UPDATED = "2026-12-16";
 const NOW_TEXT = [
   "<b>现在在哪</b>",
-  "<p>S07 加重建议、移除活动热量、底部导航图标化、保存按钮间距已上线（版本 0d2bcede），代码还没提交。</p>",
-  "<p>下一步：你在手机上试用并提交；然后做「扩充动作库 + 自动填写」。</p>",
+  "<p>动作页分组折叠、计划日折叠已上线（1ff03ff5），代码还没提交。</p>",
+  "<p>下一步：你在手机上试用并提交；下一个会话继续「扩充动作库 + 自动填写」。</p>",
   "<p>外部在等：无。</p>"
 ].join("");
 const ITEMS = [
@@ -195,10 +195,10 @@ const ITEMS = [
    body:"<ul><li>外链/嵌入教学、两位博主收藏；本地视频等 R2 启用。</li></ul>",
    need:"本机试用：npm run db:migrate:local（应用 0006）后 npm run dev，手机宽度下：动作 → 上斜哑铃卧推详情看「教学」区（M&S 原站页，页面已检查）→ 任一动作详情添加一个 YouTube 链接，点「播放」后才加载；添加抖音链接只能在原站打开 → 动作库工具栏「博主收藏」：两位博主并列，添加视频链接（标签、笔记、关联动作）→ 复制为计划 → 训练中点动作名旁「教学」再「返回训练」，草稿不变。注意：本地视频/GIF 需要 R2，生产账号未启用 R2（启用步骤见 README「Local teaching files」）。看 backend/src/media、backend/src/routes/media.ts、backend/migrations/0006_s06_media_creators.sql、backend/src/backup（升到 v3）、frontend/src/components/Teaching.tsx、frontend/src/pages/CollectionsPage.tsx、scripts/media-register.mjs、tests/e2e/media.spec.ts、backend/test/media.test.ts、README.md、PROGRESS.md，没问题就提交；主会话部署前先 npm run db:migrate:remote",
    verify:"npm run check → typecheck 通过、Vitest 97/97（新增 S06 10）、build 通过；npm run test:e2e 连续两次 → 39/39、39/39（新增 S06 5）；npm run db:migrate:local 两次 → 应用 0006，再次 No migrations to apply"},
-  {n:11, title:"S07 加重建议", stage:"S07", hint:"按 S07 阶段文档的保守规则做加重建议；身高体重已有，不做腰围", status:"review", commit:"", date:"2026-12-16",
+  {n:11, title:"S07 加重建议", stage:"S07", hint:"按 S07 阶段文档的保守规则做加重建议；身高体重已有，不做腰围", status:"done", commit:"697a5b1", date:"2026-12-16",
    body:"<ul><li>保守的加重建议、体重等身体数据。</li></ul>",
    waitOn:"",
-   need:"在手机上试用线上版本，没问题就提交全部改动",
+   need:"",
    verify:"后端测试 119/119（新增规则单测 7 个 + 接口测试 4 个）；端到端 43/43（含 progression.spec：采用只改未完成组、动作感受、忽略、设置开关、320/390 无横向滚动）；类型检查和构建通过"},
   {n:12, title:"界面换新风格（参考你给的截图）", hint:"Codex 负责视觉，Claude 负责逻辑和验收", status:"done", commit:"9c9a38c, 856fa6e, 266d13f", date:"2026-12-14",
    body:"<ul><li>交接文档：Docs/ui-handoff.md（H01）</li><li>SPEC.md UI 一节加了 2026-12-14 决定：视觉条款改由 Codex 定义，可访问性等规则保留</li><li>新增 Docs/ARCHITECTURE.md</li></ul>",
@@ -208,20 +208,27 @@ const ITEMS = [
    need:"",
    body:"<p>Web 网页读不到手机的步数，需要决定录入方式；热量需要决定是估算还是手填。</p>",
    verify:"Vitest 110/110（新增 13）；Playwright body.spec.ts 3/3、全量 42/42；远程迁移 0007 已应用并部署 69ccc0c3"},
-  {n:14, title:"扩充动作库 + 按名字自动填写", hint:"你已决定：只导入你能做的动作；只用于新建动作的自动填写；要点翻成中文。等 S07 交付后开始。", status:"todo", commit:"", date:"2026-12-16",
+  {n:14, title:"扩充动作库 + 按名字自动填写", hint:"你已决定：只导入你能做的动作；只用于新建动作的自动填写；要点翻成中文。等 S07 交付后开始。", status:"doing", commit:"", date:"2026-12-16",
    need:""},
-  {n:15, title:"移除今日活动热量", status:"review", commit:"", date:"2026-12-16",
-   need:"在手机上确认首页没有热量卡，没问题就和 S07 一起提交",
+  {n:15, title:"移除今日活动热量", status:"done", commit:"697a5b1", date:"2026-12-16",
+   need:"",
    verify:"后端测试：热量接口返回 404、旧 v4 备份可恢复；端到端：首页只有体重卡、进步页只有体重图、有氧表单没有设备热量栏"},
-  {n:16, title:"底部导航只留图标", hint:"交给 Codex（ui-codex-3），侧边栏不变", status:"review", commit:"", date:"2026-12-16",
-   need:"看手机宽度下底部导航只剩图标；没问题就和其他改动一起提交",
+  {n:16, title:"底部导航只留图标", hint:"交给 Codex（ui-codex-3），侧边栏不变", status:"done", commit:"697a5b1", date:"2026-12-16",
+   need:"",
    verify:"Codex 截图验收 320/390/1280；端到端 43/43（导航按名字定位仍可用）"},
-  {n:17, title:"新建动作页：保存按钮上方加间距", status:"review", commit:"", date:"2026-12-16",
-   need:"在新建/编辑动作页看保存按钮和上面输入框之间有 16px 空隙，没问题就提交 frontend/src/pages/ExercisesPage.tsx 和 ExercisesPage.module.css",
-   verify:"前端类型检查通过；浏览器实测 390 宽度下间距 16px"}
+  {n:17, title:"新建动作页：保存按钮上方加间距", status:"done", commit:"697a5b1", date:"2026-12-16",
+   need:"",
+   verify:"前端类型检查通过；浏览器实测 390 宽度下间距 16px"},
+  {n:18, title:"动作页按身体部位分组折叠、计划页每天可折叠（记住状态）", hint:"你已确认：动作组默认折叠、计划日默认展开；搜索时自动展开有结果的组；不做全部展开/折叠按钮。今天界面由 Claude 直接做（你 2026-12-16 的决定）", status:"review", commit:"", date:"2026-12-16",
+   need:"在手机上试用线上版本（动作页分组、计划日折叠，刷新后状态保持），没问题就提交",
+   verify:"端到端 45/45（新增 collapse.spec：首次全折叠、刷新后保持、搜索自动展开、计划日折叠后刷新保持、320/390 无横向滚动；plans.spec 已按分组更新）；后端 119/119；类型检查和构建通过；我看了 320/390 截图"}
 ];
 const ISSUES = ["Cloudflare 账号未启用 R2：S06 本地教学视频素材暂不能做（外链不受影响）。"];
 const LOG = [
+  ["2026-12-16", "已上线（版本 1ff03ff5）：动作页按部位分组折叠、计划日折叠。部署前备份了线上库，没有迁移，/health 正常。代码还没提交。"],
+  ["2026-12-16", "交接：这个会话上下文满了，下一个会话按 .agent-wiki/summaries/2026-12-16-status-review-claude.md 继续「扩充动作库」（脚本已写好，还没翻译）。折叠功能等你试用和提交。"],
+  ["2026-12-16", "完成待审：动作页按身体部位分组折叠、计划页每天可折叠，展开状态记在这台设备上。测试全过（端到端 45/45）。"],
+  ["2026-12-16", "你已提交 697a5b1（S07、移除热量、导航图标、保存间距）。你决定今天剩下的界面工作也由 Claude 做，Codex 已停（它还没改文件）。"],
   ["2026-12-16", "已上线（版本 0d2bcede）：先备份了线上库（88 KB，已验证可恢复），远程迁移 0008 已执行（手动热量表原本为空，已删除；14 个器械得到默认最小加重），/health 正常。请在手机上试用后提交。"],
   ["2026-12-16", "完成待审：S07 加重建议、移除活动热量、底部导航只留图标、保存按钮间距。测试全过（后端 119/119，端到端 43/43）。上线（远程迁移 0008 + 部署）等你同意。"],
   ["2026-12-16", "你确认了加重建议和移除活动热量两份说明（旧有氧记录的设备热量保留），开始做。"],

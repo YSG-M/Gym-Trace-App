@@ -1,0 +1,21 @@
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.group {
+  padding: var(--s-1) var(--s-3);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface);
+  box-shadow: var(--shadow);
+}
+.group > ul {
+  margin: 0 calc(-1 * var(--s-3)) var(--s-1);
+  border-top: 1px solid var(--c-border);
+  border-radius: 0;
+  box-shadow: none;
+}
+.heading {
+  margin: 0;
+  font-size: var(--fs-section);
+}

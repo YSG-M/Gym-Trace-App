@@ -234,7 +234,10 @@ test('S05 exercise library: search, filters, detail, favourite, custom exercise 
   await login(page);
   await page.getByRole('link', { name: '动作' }).last().click();
   await expect(page.getByRole('heading', { name: '动作库', level: 1 })).toBeVisible();
-  const list = page.getByRole('list', { name: '动作列表' });
+  const list = page.getByRole('group', { name: '动作列表' });
+  // Body-part groups start closed (Docs/features/collapsible-sections.md): open 核心 and 胸.
+  await list.getByRole('button', { name: /^核心 \d+$/ }).click();
+  await list.getByRole('button', { name: /^胸 \d+$/ }).click();
   await expect(list.getByRole('listitem', { name: '平板支撑' })).toContainText('计时');
   // Unconfirmed equipment: listed, marked, and the detail explains it.
   await expect(list.getByRole('listitem', { name: '上斜哑铃卧推' })).toContainText('器械未确认');

@@ -35,7 +35,7 @@ Worker: Hono app (backend/src/index.ts) → routes/* → <domain>/service.ts →
 | Frontend shell | frontend/src/App.tsx, components/AppShell.tsx | routes, navigation |
 | Frontend pages | frontend/src/pages | one page per route (logic + markup together today) |
 | Frontend components | frontend/src/components | shared UI pieces, charts |
-| Frontend lib | frontend/src/lib | API client and per-domain calls, auth context, drafts, dates, PWA; `body.ts` = body-metrics calls + form validation |
+| Frontend lib | frontend/src/lib | API client and per-domain calls, auth context, drafts, dates, PWA; `body.ts` = body-metrics calls + form validation; `progression.ts` S07 helpers; `bodyParts.ts` body-part grouping; `sectionState.ts` remembered open/closed sections (localStorage, view preference only) |
 | Styles | frontend/src/styles/global.css + `*.module.css` | design tokens (CSS variables) and component styles |
 
 ## 4. Dependency direction

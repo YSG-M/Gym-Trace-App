@@ -232,5 +232,42 @@ Codex: 390 / 320 / 1280 screenshots of a live workout with a suggestion and the 
 equipment page fields with an error, and the settings switch. Claude: acceptance criteria 5–8 of
 the spec with Playwright.
 
+## H06 (2026-12-16) Body-part groups on 动作, collapsible plan days
+
+**Done by Claude** (user decision 2026-12-16: Claude owns UI for the rest of that day; the Codex
+session was stopped before editing). Implemented in `components/ExerciseGroups.tsx`,
+`components/SectionToggle.tsx`, `components/Collapsible.module.css`, `pages/PlanPage.tsx` day headers.
+The plan toggle's accessible name uses the displayed title (`展开/收起 推日`). Codex may restyle later.
+
+Spec: `Docs/features/collapsible-sections.md` (confirmed by the user 2026-12-16). Data layer (Claude):
+- `frontend/src/lib/bodyParts.ts`: `groupByBodyPart(items)` → non-empty groups `{ key, label, items }`
+  in display order (胸, 背, 肩, 手臂, 腿臀, 核心, 其他).
+- `frontend/src/lib/sectionState.ts`: `useSectionState(scope, defaultOpen)` → `{ isOpen(id), toggle(id) }`,
+  remembered per device. Use scope `'exercises'` with `defaultOpen = false` (ids = group `key`) and
+  scope `'plan'` with `defaultOpen = true` (ids = `day.id`).
+
+### Screens
+1. **动作 list** (`pages/ExercisesPage.tsx`, the `aria-label="动作列表"` list): render
+   `groupByBodyPart(<the already filtered list>)`. Each group: a header button with label and count
+   that toggles the group; the group's rows as today. Open state:
+   `searching || isOpen(group.key)` where `searching` = any search text or filter is set. While
+   searching, the header still shows the count; tapping it then does nothing visible, so you may disable it.
+   Keep the empty-result message as it is.
+2. **计划 days** (`pages/PlanPage.tsx`, each `<section aria-label={dayTitle(day.name)}>`): the day header
+   gets a toggle (the day name can be the button); collapsed hides the day's exercise list / rest text
+   and the add-exercise link; the move buttons and 设置 stay visible. `isOpen(day.id)`.
+3. No expand-all / collapse-all buttons (user decision).
+
+### Hooks to add (contract for tests)
+- Group header: `<button aria-expanded>` with accessible name `"<label> <count>"`, e.g. `胸 3`; the group
+  region `role="region"` with `aria-label="<label>"` and `data-testid="body-part-group"`, `data-part="<key>"`.
+- Plan day toggle: `<button aria-expanded>` with accessible name `展开/收起 <day name>`; existing hooks
+  (`aria-label` of the section, 前移/后移/设置 buttons, `给 <day> 添加动作`) unchanged.
+
+### Acceptance (H06)
+Codex: 390 / 320 / 1280 screenshots of 动作 (collapsed, one group open, during a search) and 计划 (one
+day collapsed). Claude: spec criteria 1–7 with Playwright (including the existing plans/media specs
+that open the library and plan days).
+
 ## Proposed hook changes
 (Codex writes here: hook, proposed change, reason. Claude answers below each one.)

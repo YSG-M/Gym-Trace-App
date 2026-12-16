@@ -5,6 +5,8 @@ import { Alert } from '../components/Alert';
 import { Button } from '../components/Button';
 import { Modal } from '../components/Modal';
 import { NumberCell } from '../components/NumberCell';
+import { SectionToggle } from '../components/SectionToggle';
+import { useSectionState } from '../lib/sectionState';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import {
@@ -38,6 +40,8 @@ export function PlanPage() {
   const { state } = useAuth();
   const csrf = state.status === 'authenticated' ? state.session.csrfToken : '';
   const [plan, setPlan] = useState<Plan | null>(null);
+  // Day sections open by default; each day's open/closed state is remembered on this device.
+  const { isOpen, toggle } = useSectionState('plan', true);
   const [plans, setPlans] = useState<PlanSummary[] | null>(null);
   const [templates, setTemplates] = useState<Template[] | null>(null);
   const [library, setLibrary] = useState<Exercise[] | null>(null);
@@ -294,9 +298,11 @@ export function PlanPage() {
       {plan.days.map((day, di) => (
         <section key={day.id} className={styles.panel} aria-label={dayTitle(day.name)}>
           <div className={p.dayHead}>
-            <h2 className={styles.section}>
-              {dayTitle(day.name)}
-              {plan.isActive && day.position === plan.nextDayPosition ? <span className={p.badge}>下一次</span> : null}
+            <h2 className={`${styles.section} ${p.dayTitle}`}>
+              <SectionToggle open={isOpen(day.id)} onToggle={() => toggle(day.id)} label={`展开/收起 ${dayTitle(day.name)}`} controls={`day-body-${day.id}`}>
+                <span>{dayTitle(day.name)}</span>
+                {plan.isActive && day.position === plan.nextDayPosition ? <span className={p.badge}>下一次</span> : null}
+              </SectionToggle>
             </h2>
             {editable ? (
               <div className={p.dayTools}>
@@ -312,11 +318,11 @@ export function PlanPage() {
               </div>
             ) : null}
           </div>
-          {day.dayKey === 'rest' ? (
-            <p className={styles.text}>休息为建议，不强制日期；在首页可以跳过。</p>
+          {!isOpen(day.id) ? null : day.dayKey === 'rest' ? (
+            <p id={`day-body-${day.id}`} className={styles.text}>休息为建议，不强制日期；在首页可以跳过。</p>
           ) : (
             <>
-              <p className={`${p.muted} num`}>
+              <p id={`day-body-${day.id}`} className={`${p.muted} num`}>
                 约 {day.estMinutes} 分钟 · 正式组，不含热身 · {day.cardioTargetSec ? `力量后有氧 ${Math.round(day.cardioTargetSec / 60)} 分钟（${CARDIO_TYPE_LABEL[day.cardioType ?? ''] ?? '有氧'}）` : '不安排有氧'}
               </p>
               {day.exercises.length === 0 ? <p className={p.muted}>还没有动作。</p> : null}

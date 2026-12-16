@@ -1,0 +1,51 @@
+/* Shared header toggle for collapsible sections (动作 body-part groups, 计划 days). */
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: var(--touch);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-text);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.toggle:disabled {
+  cursor: default;
+}
+.toggle:focus-visible {
+  outline: var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--radius);
+}
+.toggle > span {
+  white-space: nowrap;
+}
+.chevron {
+  flex: none;
+  color: var(--c-text-2);
+  transition: transform 0.15s ease;
+}
+.toggle[aria-expanded='false'] .chevron {
+  transform: rotate(-90deg);
+}
+.count {
+  margin-left: auto;
+  min-width: 2em;
+  padding: 2px var(--s-2);
+  border-radius: var(--pill);
+  background: var(--c-soft);
+  color: var(--c-text-2);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}

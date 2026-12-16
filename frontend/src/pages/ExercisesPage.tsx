@@ -2,6 +2,7 @@ import { Plus, Star } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Alert } from '../components/Alert';
+import { ExerciseGroups } from '../components/ExerciseGroups';
 import { Button } from '../components/Button';
 import { NumberCell } from '../components/NumberCell';
 import { Teaching } from '../components/Teaching';
@@ -154,8 +155,11 @@ export function ExercisesPage() {
         </Link>
       </div>
       {shown.length === 0 ? <p className={styles.text}>没有符合条件的动作。</p> : null}
-      <ul className={x.list} aria-label="动作列表">
-        {shown.map((e) => (
+      <ExerciseGroups
+        items={shown}
+        searching={q.trim() !== '' || muscle !== '' || equip !== '' || fav || archived}
+        listClassName={x.list}
+        renderItem={(e) => (
           <li key={e.id} className={e.available ? '' : x.unavailable} aria-label={e.name}>
             <div className={x.main}>
               <Link to={`/exercises/${e.id}`} className={x.name}>
@@ -170,8 +174,8 @@ export function ExercisesPage() {
             </div>
             <FavButton e={e} csrf={csrf} onChange={(n) => setList((l) => (l ?? []).map((y) => (y.id === n.id ? n : y)))} />
           </li>
-        ))}
-      </ul>
+        )}
+      />
     </div>
   );
 }

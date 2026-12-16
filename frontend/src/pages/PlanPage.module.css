@@ -54,6 +54,12 @@ header .link:hover {
   justify-content: space-between;
   gap: var(--s-1);
 }
+/* Day name is the collapse toggle (Docs/features/collapsible-sections.md); tools stay on the right. */
+.dayTitle {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
 .dayTools {
   display: flex;
   gap: var(--s-1);
