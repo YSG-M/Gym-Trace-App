@@ -1,15 +1,5 @@
-// Body metrics: pure calculations (no I/O). Spec: Docs/features/body-metrics.md.
-import type { CardioType } from '../cardio/schemas';
-
-/** Metabolic equivalents per cardio type (Compendium of Physical Activities, rounded). */
-export const CARDIO_MET: Record<CardioType, number> = { treadmill_run: 8.0, treadmill_walk: 6.0, cycle: 6.8, outdoor_walk: 3.5 };
-export const STRENGTH_MET = 5.0;
-/** Strength sessions longer than this were most likely left open; they are not estimated. */
-export const MAX_STRENGTH_MS = 4 * 3600_000;
-
+// Body metrics: pure calculations (no I/O). Specs: Docs/features/body-metrics.md, remove-activity-kcal.md.
 export type WeightEntry = { localDate: string; recordedAt: number; id: string; weightG: number };
-export type StrengthSession = { startedAt: number; endedAt: number | null; isBackfill: boolean };
-export type CardioSession = { type: CardioType; activeSeconds: number; deviceKcal: number | null };
 
 /** Adds n calendar days to a YYYY-MM-DD date (UTC arithmetic, no time zone involved). */
 export function addDays(date: string, n: number): string {
@@ -39,36 +29,9 @@ export function sevenDayAverage(daily: Map<string, number>, date: string): { avg
   return days >= 2 ? { avgG: Math.round(sum / days), days } : null;
 }
 
-/** Latest daily value on or before `date` (the weight used for that day's estimate). */
+/** Latest daily value on or before `date`. */
 export function weightOnOrBefore(daily: Map<string, number>, date: string): { weightG: number; date: string } | null {
   let best: string | null = null;
   for (const d of daily.keys()) if (d <= date && (best === null || d > best)) best = d;
   return best === null ? null : { weightG: daily.get(best)!, date: best };
-}
-
-export type ActivityEstimate = { strengthKcal: number; cardioKcal: number; totalKcal: number; uncounted: number };
-
-/**
- * Estimated activity kcal of one day: MET × kg × hours. Cardio uses the machine's kcal when entered.
- * Back-filled strength (no real duration), unfinished or > 4 h strength, and cardio without time or kcal
- * are not counted and reported in `uncounted`.
- */
-export function estimateActivity(weightG: number, strength: StrengthSession[], cardio: CardioSession[]): ActivityEstimate {
-  const kg = weightG / 1000;
-  let strengthKcal = 0;
-  let cardioKcal = 0;
-  let uncounted = 0;
-  for (const s of strength) {
-    const ms = s.endedAt === null ? 0 : s.endedAt - s.startedAt;
-    if (s.isBackfill || ms <= 0 || ms > MAX_STRENGTH_MS) uncounted++;
-    else strengthKcal += STRENGTH_MET * kg * (ms / 3600_000);
-  }
-  for (const c of cardio) {
-    if (c.deviceKcal !== null) cardioKcal += c.deviceKcal;
-    else if (c.activeSeconds > 0) cardioKcal += CARDIO_MET[c.type] * kg * (c.activeSeconds / 3600);
-    else uncounted++;
-  }
-  const s = Math.round(strengthKcal);
-  const c = Math.round(cardioKcal);
-  return { strengthKcal: s, cardioKcal: c, totalKcal: s + c, uncounted };
 }

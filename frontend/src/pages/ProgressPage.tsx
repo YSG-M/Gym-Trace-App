@@ -103,7 +103,7 @@ export function ProgressPage() {
         <>
           <header className={styles.header}>
             <h1 className={styles.title}>进步</h1>
-            <p className={styles.sub}>{active ? '查看体重变化和每日活动热量。' : '所有数值由已完成的真实记录计算；热身、未完成、跳过、草稿与已删除记录不计入。'}</p>
+            <p className={styles.sub}>{active ? '查看体重变化。' : '所有数值由已完成的真实记录计算；热身、未完成、跳过、草稿与已删除记录不计入。'}</p>
           </header>
           <Segmented label="进步分类" value={active ? 'body' : tab}
             options={visible ? [...TABS, { value: 'body', label: '身体' }] : TABS} onChange={(v) => set('tab', v)} />

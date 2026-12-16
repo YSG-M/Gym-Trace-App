@@ -34,6 +34,17 @@ export const EQUIPMENT: EquipmentSeed[] = [
   { code: 'straight_bar', name: '高位直杆/长杆附件', kind: 'accessory', available: false, scale: 'none' },
 ];
 
+/**
+ * S07 default smallest load step of an equipment kind (user-editable afterwards).
+ * Twin of the backfill in backend/migrations/0008_s07_progression_drop_kcal.sql (keep in step).
+ */
+export function defaultIncrement(kind: EquipmentSeed['kind']): { incrementG: number | null; incrementLevel: number | null } {
+  if (kind === 'machine' || kind === 'cable') return { incrementG: 5000, incrementLevel: 1 };
+  if (kind === 'free_weight') return { incrementG: 2000, incrementLevel: null }; // per dumbbell
+  if (kind === 'cardio') return { incrementG: null, incrementLevel: null };
+  return { incrementG: 2500, incrementLevel: null };
+}
+
 export type ExerciseSeed = {
   id: string;
   code: string;

@@ -146,5 +146,91 @@ Criteria 1, 5, 6, 9, 10 of `Docs/features/body-metrics.md` are checked by Claude
 after you finish; you report visual acceptance (390 / 320 / 1280 screenshots of home cards, the form
 with errors, progress 身体, settings) the same way as H01.
 
+## H03 (2026-12-16) Bottom navigation: icons only
+
+### Requirement (from the user)
+"下面的导航栏，有图标就够了，很容易就能看懂，不需要文字。" Remove the visible text labels
+(训练 / 计划 / 动作 / 历史 / 进步) from the **bottom** navigation (`components/AppShell.tsx`,
+`nav.bottomNav`, phone widths). The desktop sidebar (`aside`, >= 900 px) is not part of this request:
+keep it as it is.
+
+### Constraints and hooks (contract; keep name and meaning)
+- Each bottom-nav link keeps its accessible name equal to the old label (e.g. `aria-label="历史"`),
+  so screen readers and the Playwright tests (`getByRole('link', { name: '历史' })`) still work.
+- `nav` keeps `aria-label="主导航"`; the active state stays visible without text (your choice how).
+- Touch targets stay >= 44 px; icons stay `aria-hidden="true"`.
+- No change to routes, the `NAV` array's meaning, or the sidebar.
+
+### Acceptance (H03)
+Codex: 390 / 320 px screenshots of the bottom nav on two pages (active state visible), plus 1280 px
+showing the sidebar unchanged. Claude: `npm run check` and `npm run test:e2e` stay green.
+
+## H04 (2026-12-16) Remove activity kcal from the UI
+
+Spec: `Docs/features/remove-activity-kcal.md` (confirmed by the user 2026-12-16).
+
+### What to remove
+1. `components/body/HomeBody.tsx`: the whole activity card (`data-testid="body-activity-card"`), its
+   `Breakdown` and `ActivityDialog`, and the imports they use (`activityLabel`,
+   `clearActivityOverride`, `setActivityOverride`, `uncountedNote`, `validateKcal`). Keep the weight
+   card and the weight dialog unchanged. Read only `summary.data.weight` and `summary.data.date`.
+2. `components/body/BodyCharts.tsx` (and `BodyProgress.tsx` if it refers to it): the activity kcal bar
+   chart. Keep the weight chart and its 7-day toggle. Do not read `data.activity`.
+3. `components/CardioFields.tsx`: the 器械显示热量 field (label + `NumberCell`). Do not touch the
+   `deviceKcal` value in state: an old session's value must still be sent back unchanged on save.
+   `pages/CardioDetailPage.tsx` keeps showing old values: no change there.
+4. Tidy the layout these removals leave (e.g. the home card grid with one card), your call.
+
+### Constraints
+- After your change nothing in `components/` or `pages/` may import the five lib names above or read
+  `activity` from body data: Claude then deletes them from `lib/body.ts` and the API.
+- Hooks stay: `body-weight-card`, `body-trends`, button 记录体重, tab 身体, switch 显示身体数据.
+
+### Acceptance (H04)
+Codex: 390 / 320 / 1280 screenshots of home (body data on), progress 身体, and the cardio form.
+Claude: type check, `npm run check`, updated `tests/e2e/body.spec.ts`, `npm run test:e2e`.
+
+## H05 (2026-12-16) S07 load suggestions, effort check, equipment step, switch
+
+Spec: `Docs/features/progression.md` (confirmed by the user 2026-12-16). Start after H04 is done if you
+touch the same files; otherwise in parallel. The rules are on the server; the data layer is ready
+(Claude) in `frontend/src/lib/progression.ts` and `lib/training.ts`:
+`Workout.suggestions?: Record<workoutExerciseId, Suggestion>`, `WorkoutExercise.effort`,
+`Equipment.incrementKg / incrementLevel`, `EFFORT_OPTIONS`, `suggestionText(s, targetSets)`,
+`canAdopt(s)`, `adoptSuggestion(e, s)` and `setEffort(e, effort)` (both mutate the draft passed by
+`onEdit`), `effortReady(e)`, `validateIncrementKg`, `validateIncrementLevel`,
+`getProgressionSetting()`, `setProgressionSetting(enabled, csrf)`. Use these; no new rules or fetches.
+
+### Screens and data contract
+1. **Live workout** (`components/ExerciseBlock.tsx`, `live` only; `WorkoutPage` passes
+   `suggestion={w.suggestions?.[e.id]}` and the setting): when the setting is on and a suggestion
+   exists, one line near 上次 with `suggestionText(s, e.targetSets)`. If `canAdopt(s)`: button 采用 →
+   `onEdit((x) => adoptSuggestion(x, s))`. Button 忽略 hides the line for this workout (component
+   state is enough). No blocking dialog.
+2. **Effort check** (same block, live only, setting on): when `effortReady(e)`, a single-choice row
+   from `EFFORT_OPTIONS` bound to `e.effort`; choosing → `onEdit((x) => setEffort(x, value))`; choosing
+   the selected one again may clear it (`null`). Optional; never blocks finishing.
+3. **Equipment** (`pages/EquipmentPage.tsx`): per equipment one field 最小加重: kg input
+   (`incrementKg`, `validateIncrementKg`) for all kinds except cardio; for machines/cables with
+   scale 档位 also 最小加重（档） (`incrementLevel`, `validateIncrementLevel`). Save through the page's
+   existing PATCH call with `{ incrementKg }` / `{ incrementLevel }`; empty = `null` with the hint
+   "留空 = 不建议加重".
+4. **Settings** (`pages/SettingsPage.tsx`): switch 显示加重建议 (`getProgressionSetting` /
+   `setProgressionSetting`). Off hides 1 and 2.
+
+### Logic split for H05
+Thin glue only (props, open/hide state, calling the lib functions above, showing errors). Any other
+rule or API change goes to Claude via a proposal below.
+
+### Hooks to add (contract for tests)
+- `data-testid="progression-suggestion"` on the suggestion line, with `data-kind="<kind>"`.
+- Buttons 采用, 忽略; radio group labelled 动作感受 with options 轻松 / 正好 / 吃力 / 有不适.
+- Inputs labelled 最小加重（kg） and 最小加重（档）; switch labelled 显示加重建议.
+
+### Acceptance (H05)
+Codex: 390 / 320 / 1280 screenshots of a live workout with a suggestion and the effort row, the
+equipment page fields with an error, and the settings switch. Claude: acceptance criteria 5–8 of
+the spec with Playwright.
+
 ## Proposed hook changes
 (Codex writes here: hook, proposed change, reason. Claude answers below each one.)

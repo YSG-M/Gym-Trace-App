@@ -22,6 +22,7 @@ import {
   PlanPatchSchema,
   PlanSchema,
   PlanSummarySchema,
+  ProgressionSettingSchema,
   SaveWorkoutSchema,
   StartWorkoutSchema,
   TemplateSchema,
@@ -30,6 +31,7 @@ import {
 } from '../training/schemas';
 import * as plans from '../training/plans';
 import * as svc from '../training/service';
+import { getProgressionSetting, setProgressionSetting } from '../training/suggestions';
 import { HttpError } from '../training/service';
 
 const err = (description: string) => ({ content: { 'application/json': { schema: ErrorSchema } }, description });
@@ -54,6 +56,16 @@ const ensure = async (c: { env: AppEnv['Bindings']; get: (k: 'session') => { use
   await svc.ensureTraining(c.env, userId, Date.now());
   return userId;
 };
+
+// ---- S07 progression setting --------------------------------------------------------------
+trainingRoutes.openapi(
+  createRoute({ method: 'get', path: '/settings/progression', summary: 'Whether load suggestions and the effort check are shown', middleware: [requireSession, requireCsrf] as const, responses: { 200: json(ProgressionSettingSchema, 'Setting'), ...common } }),
+  async (c) => c.json(await getProgressionSetting(c.env, c.get('session').userId), 200),
+);
+trainingRoutes.openapi(
+  createRoute({ method: 'put', path: '/settings/progression', summary: 'Show or hide load suggestions and the effort check', middleware: [requireSession, requireCsrf] as const, request: body(ProgressionSettingSchema), responses: { 200: json(ProgressionSettingSchema, 'Saved'), ...common } }),
+  async (c) => c.json(await setProgressionSetting(c.env, c.get('session').userId, c.req.valid('json').enabled, Date.now()), 200),
+);
 
 // ---- Equipment / exercises ----------------------------------------------------------
 trainingRoutes.openapi(

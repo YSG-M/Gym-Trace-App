@@ -115,11 +115,6 @@ export function CardioFields({ value: c, onEdit, timerOwnsTime, synced, pendingL
             <NumberCell className={styles.input} label="主观强度（1–10）" integer max={10} value={c.effort} onChange={(v) => onEdit((x) => void (x.effort = v === 0 ? null : v))} />
           </label>
           <label className={styles.field}>
-            <span className={styles.label}>器械显示热量 kcal</span>
-            <NumberCell className={styles.input} label="器械显示热量（kcal）" integer max={5000} value={c.deviceKcal} onChange={(v) => onEdit((x) => void (x.deviceKcal = v))} />
-            <span className={styles.hint}>器械估计或手填，仅作记录</span>
-          </label>
-          <label className={styles.field}>
             <span className={styles.label}>目标时长（分）</span>
             <NumberCell
               className={styles.input}

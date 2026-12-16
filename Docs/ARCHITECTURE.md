@@ -25,12 +25,12 @@ Worker: Hono app (backend/src/index.ts) → routes/* → <domain>/service.ts →
 | API entry | backend/src/index.ts, middleware.ts | app wiring, HTTPS/Origin guard, session check, error shape |
 | Routes | backend/src/routes/*.ts | HTTP contract (Zod/OpenAPI schemas), thin handlers |
 | Auth | backend/src/auth | password check, sessions, CSRF |
-| Training | backend/src/training | plans, templates, exercise catalog/library, workouts, sets |
+| Training | backend/src/training | plans, templates, exercise catalog/library, workouts, sets; S07 progression: pure rules `progression.ts`, reference loading + setting `suggestions.ts` |
 | Cardio | backend/src/cardio | cardio sessions and suggestions |
 | Analytics | backend/src/analytics | PRs, trends, weekly/monthly stats (pure `compute.ts` + `service.ts`) |
 | Backup | backend/src/backup | export/restore; `spec.ts` is the backup contract (schemaVersion) |
 | Media | backend/src/media | teaching media URL rules, creators, R2 files |
-| Body | backend/src/body | weight log, height/profile, activity-kcal estimate + daily override (pure `compute.ts`), weights CSV |
+| Body | backend/src/body | weight log, height/profile, 7-day average (pure `compute.ts`), weights CSV |
 | DB schema | backend/src/db/schema.ts, backend/migrations | tables; migrations are append-only |
 | Frontend shell | frontend/src/App.tsx, components/AppShell.tsx | routes, navigation |
 | Frontend pages | frontend/src/pages | one page per route (logic + markup together today) |
@@ -83,6 +83,14 @@ User decisions: no step tracking (a web app cannot read Apple Health; Shortcut s
 wrapper were rejected), activity kcal = MET × latest weight × duration, user may override per day,
 height stored only. Estimates are never stored (same rule as analytics). Spec:
 Docs/features/body-metrics.md. Backup contract bumped to v4.
+
+### D04 2026-12-16 Activity kcal removed; S07 suggestions computed on read
+The user does not want manual kcal entry and the web app cannot sync it, so the estimate, the daily
+override table and the UI were removed (migration 0008 drops the table; old cardio `device_kcal` values
+are kept as history). S07 load suggestions follow the stage doc's conservative rules, are computed on
+read for drafts (no stored suggestions), and need a one-tap effort check per exercise; equipment
+carries its own smallest step (defaults by kind). Backup contract v5. Specs:
+Docs/features/remove-activity-kcal.md, Docs/features/progression.md.
 
 ## 9. Known structural debt
 - frontend/src/pages/PlanPage.tsx (857 lines), ProgressPage.tsx (819), ExercisesPage.tsx (580) exceed

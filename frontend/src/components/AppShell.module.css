@@ -64,28 +64,33 @@
   box-shadow: 0 -4px 20px rgb(0 0 0 / 5%);
 }
 .tab {
+  position: relative;
   flex: 1;
   max-width: 120px;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
   min-height: var(--bottom-nav-h);
-  font-size: 12px;
   color: var(--c-text-2);
   text-decoration: none;
 }
 .tabActive {
   color: var(--c-primary);
-  font-weight: 750;
+}
+.tabActive:not(:nth-child(3))::after {
+  content: '';
+  position: absolute;
+  bottom: 6px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .tab:nth-child(3) svg {
   width: 46px;
   height: 46px;
   padding: 11px;
-  margin-top: -17px;
   border-radius: 50%;
   background: var(--c-primary);
   color: white;

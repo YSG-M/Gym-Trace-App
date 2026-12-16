@@ -226,8 +226,9 @@ Bottom navigation on phones (sidebar on desktop): **训练 / 计划 / 动作 / �
   not start by itself: 开始计时, 暂停/继续, 结束计时. Time is computed from absolute timestamps minus pauses,
   so a 30-minute run with a 5-minute pause records 30 minutes, also after the tab was in the background or
   reloaded. Reaching the target only notifies. Record the actual time (editable), distance in km, incline
-  (treadmill, may be negative) or resistance level (bike), and under 更多 heart rate, effort 1–10, the
-  machine's kcal (as shown, never calculated), machine number, notes. Speed and pace are computed by the
+  (treadmill, may be negative) or resistance level (bike), and under 更多 heart rate, effort 1–10,
+  machine number, notes (the machine-kcal field was removed 2026-12-16; older values still show in the
+  cardio detail and CSV). Speed and pace are computed by the
   server: 4 km in 30 min = 8.0 km/h, 7:30 /km; no distance = unknown; 0 km = 0 km/h, no pace; bikes show
   speed only. The home page also offers 单独开始有氧 and 补录有氧 (no timer); a strength workout's detail
   page shows its linked cardio and can add more. Cardio drafts use the same local-first sync as strength;
@@ -257,8 +258,8 @@ Bottom navigation on phones (sidebar on desktop): **训练 / 计划 / 动作 / �
     If statistics fail to load, training is unaffected.
 - **Data and backup (S04, 设置 → 数据与备份):**
   - 下载完整备份: one JSON file with settings, equipment, plans, custom exercises, favourites, every workout and
-    set, drafts, cardio and cardio suggestions (`format: replog-backup`, `schemaVersion: 3` since S06, with teaching links, media registrations (path + sha256, never the video files), creators and saved videos; older
-    version-1/2 files are upgraded on import). No password, session, key, log or
+    set, drafts, cardio and cardio suggestions (`format: replog-backup`, `schemaVersion: 5` since 2026-12-16, with teaching links, media registrations (path + sha256, never the video files), creators and saved videos; older
+    version-1 to 4 files are upgraded on import). No password, session, key, log or
     machine path. Drafts that exist only in this browser are **not** in it: the page warns when this device
     holds unsynced edits.
   - CSV (opens in Excel, UTF-8 with BOM): 力量逐组 CSV (one row per set: date, plan day, exercise, equipment,
@@ -286,14 +287,22 @@ Bottom navigation on phones (sidebar on desktop): **训练 / 计划 / 动作 / �
   back, the account is checked first, then the drafts sync (a conflict asks as usual). A new version shows
   "新版本已就绪 · 更新" on the main pages only (never during a workout) and switches only on that tap.
   Browsers may delete local data at any time: local drafts are a short-term safety net, not storage.
-- **Body metrics (2026-12-14):** home cards 今日活动热量 / 体重 (记录体重, 修改, 恢复估算), progress tab 身体 (7/30/90 天, weight line + 7-day average toggle, activity bars, edit/delete entries), settings 个人资料 (身高, 显示身体数据). Details: weight log (kg, one decimal, several per
-  day allowed, the last one counts; 7-day average shown from 2 days with data), height in the profile, and
-  today's **activity kcal**: estimated as MET × latest weight × duration (cardio: its active time, or the
-  machine's kcal if entered; strength: workout duration, back-filled or > 4 h sessions not counted), with a
-  manual override per day. No step counting (a web app cannot read Apple Health). A switch in settings hides
-  everything. Weights are in the JSON backup (v4; v1–v3 files still import) and in `/api/v1/export/weights.csv`.
-  Apply migration 0007 (`npm run db:migrate:local`, production: `npm run db:migrate:remote`). Spec:
-  [Docs/features/body-metrics.md](Docs/features/body-metrics.md).
+- **Body metrics (2026-12-14, activity kcal removed 2026-12-16):** home card 体重 (记录体重), progress tab
+  身体 (7/30/90 天, weight line + 7-day average toggle, edit/delete entries), settings 个人资料 (身高,
+  显示身体数据). Weight log in kg with one decimal, several per day allowed, the last one counts; the 7-day
+  average shows from 2 days with data. No step counting and no activity kcal (a web app cannot read Apple
+  Health; manual entry was dropped by the user). Weights are in the JSON backup and in
+  `/api/v1/export/weights.csv`. Spec: [Docs/features/body-metrics.md](Docs/features/body-metrics.md),
+  [Docs/features/remove-activity-kcal.md](Docs/features/remove-activity-kcal.md).
+- **Load suggestions (S07, 2026-12-16):** during a workout each exercise shows one line from the last
+  finished workout of the same exercise, equipment and target: 加重 (all target sets at the rep max with the
+  same load and effort 轻松/正好), 先确认 (no effort check), 保持并加次数, 有不适 or 低于下限. 采用 fills the
+  suggested load into the not-yet-done sets of the current draft only; 忽略 hides it. After the last set
+  of an exercise a one-tap row 轻松 / 正好 / 吃力 / 有不适 records the effort. Each equipment has a 最小加重
+  (defaults: 档位 +1, kg machines/cables +5 kg, dumbbells +2 kg each, others +2.5 kg; empty = no increase
+  suggested). Settings switch 显示加重建议. Bodyweight, assisted and timed exercises get no load
+  suggestion. Apply migration 0008 (`npm run db:migrate:local`; production: back up, then
+  `npm run db:migrate:remote`). Spec: [Docs/features/progression.md](Docs/features/progression.md).
 
 ## How login works
 

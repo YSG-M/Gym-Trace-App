@@ -1,10 +1,9 @@
 import type { Env } from '../env';
 import { checkPastDate, HttpError, localDateOf, userTimezone } from '../training/service';
-import type { CardioType } from '../cardio/schemas';
-import { addDays, dailyWeights, estimateActivity, sevenDayAverage, weightOnOrBefore, type CardioSession, type StrengthSession, type WeightEntry } from './compute';
+import { addDays, dailyWeights, sevenDayAverage, weightOnOrBefore, type WeightEntry } from './compute';
 import type { Profile, Summary, Trends, Weight, WeightInput } from './schemas';
 
-// Body metrics (Docs/features/body-metrics.md). Estimates are computed on read and never stored.
+// Body metrics: weight and height (Docs/features/body-metrics.md; activity kcal removed 2026-12-16).
 
 const toKg = (g: number) => Math.round(g / 100) / 10;
 const toG = (kg: number) => Math.round(kg * 1000);
@@ -87,92 +86,38 @@ export async function deleteWeight(env: Env, userId: string, id: string, now: nu
   if (!res.meta.changes) throw new HttpError(404, 'not_found', '体重记录不存在');
 }
 
-// ---- Activity overrides -----------------------------------------------------------------------
-export async function setOverride(env: Env, userId: string, date: string, kcal: number, now: number): Promise<void> {
-  checkPastDate(date, await today(env, userId, now));
-  await env.DB.prepare(
-    `INSERT INTO daily_activity_overrides (id, user_id, local_date, kcal, updated_at) VALUES (?5, ?1, ?2, ?3, ?4)
-     ON CONFLICT(user_id, local_date) DO UPDATE SET kcal = ?3, updated_at = ?4`,
-  )
-    .bind(userId, date, kcal, now, crypto.randomUUID())
-    .run();
-}
-
-export async function clearOverride(env: Env, userId: string, date: string, now: number): Promise<void> {
-  checkPastDate(date, await today(env, userId, now));
-  await env.DB.prepare('DELETE FROM daily_activity_overrides WHERE user_id = ? AND local_date = ?').bind(userId, date).run();
-}
-
 // ---- Summary and trends ---------------------------------------------------------------------
-type DayInputs = { strength: Map<string, StrengthSession[]>; cardio: Map<string, CardioSession[]>; overrides: Map<string, number> };
-
-/** All entries up to `to` (weights before the range are needed for the 7-day window and the estimate weight). */
-async function loadRange(env: Env, userId: string, from: string, to: string): Promise<{ daily: Map<string, number> } & DayInputs> {
-  const db = env.DB;
-  const [w, s, c, o] = await db.batch([
-    db.prepare('SELECT id, local_date, recorded_at, weight_g FROM body_weights WHERE user_id = ? AND deleted_at IS NULL AND local_date <= ?').bind(userId, to),
-    db.prepare(
-      `SELECT local_date, started_at, ended_at, is_backfill FROM workout_sessions
-       WHERE user_id = ? AND status = 'completed' AND deleted_at IS NULL AND local_date BETWEEN ? AND ?`,
-    ).bind(userId, from, to),
-    db.prepare(
-      `SELECT local_date, type, active_seconds, device_kcal FROM cardio_sessions
-       WHERE user_id = ? AND status = 'completed' AND deleted_at IS NULL AND local_date BETWEEN ? AND ?`,
-    ).bind(userId, from, to),
-    db.prepare('SELECT local_date, kcal FROM daily_activity_overrides WHERE user_id = ? AND local_date BETWEEN ? AND ?').bind(userId, from, to),
-  ]);
-  const entries = (w.results as { id: string; local_date: string; recorded_at: number; weight_g: number }[]).map(
-    (r): WeightEntry => ({ id: r.id, localDate: r.local_date, recordedAt: r.recorded_at, weightG: r.weight_g }),
-  );
-  const push = <T>(m: Map<string, T[]>, k: string, v: T) => m.set(k, [...(m.get(k) ?? []), v]);
-  const strength = new Map<string, StrengthSession[]>();
-  for (const r of s.results as { local_date: string; started_at: number; ended_at: number | null; is_backfill: number }[])
-    push(strength, r.local_date, { startedAt: r.started_at, endedAt: r.ended_at, isBackfill: r.is_backfill === 1 });
-  const cardio = new Map<string, CardioSession[]>();
-  for (const r of c.results as { local_date: string; type: CardioType; active_seconds: number; device_kcal: number | null }[])
-    push(cardio, r.local_date, { type: r.type, activeSeconds: r.active_seconds, deviceKcal: r.device_kcal });
-  const overrides = new Map((o.results as { local_date: string; kcal: number }[]).map((r) => [r.local_date, r.kcal]));
-  return { daily: dailyWeights(entries), strength, cardio, overrides };
-}
-
-function activityOf(date: string, daily: Map<string, number>, d: DayInputs): Summary['activity'] {
-  const weight = weightOnOrBefore(daily, date);
-  const est = weight ? estimateActivity(weight.weightG, d.strength.get(date) ?? [], d.cardio.get(date) ?? []) : null;
-  const manual = d.overrides.get(date);
-  const uncounted = est?.uncounted ?? 0;
-  const base = { estimateKcal: est?.totalKcal ?? null, strengthKcal: est?.strengthKcal ?? null, cardioKcal: est?.cardioKcal ?? null, uncounted };
-  if (manual !== undefined) return { source: 'manual', kcal: manual, ...base };
-  if (!est) return { source: 'needs_weight', kcal: null, ...base };
-  return { source: 'estimate', kcal: est.totalKcal, ...base };
+/** Daily weight values up to `to` (entries before the range feed the 7-day window). */
+async function loadDaily(env: Env, userId: string, to: string): Promise<Map<string, number>> {
+  const { results } = await env.DB.prepare(
+    'SELECT id, local_date, recorded_at, weight_g FROM body_weights WHERE user_id = ? AND deleted_at IS NULL AND local_date <= ?',
+  )
+    .bind(userId, to)
+    .all<{ id: string; local_date: string; recorded_at: number; weight_g: number }>();
+  return dailyWeights(results.map((r): WeightEntry => ({ id: r.id, localDate: r.local_date, recordedAt: r.recorded_at, weightG: r.weight_g })));
 }
 
 export async function summary(env: Env, userId: string, date: string | undefined, now: number): Promise<Summary> {
   const day = date ?? (await today(env, userId, now));
   checkPastDate(day, await today(env, userId, now));
-  const r = await loadRange(env, userId, day, day);
-  const latest = weightOnOrBefore(r.daily, day);
-  const avg = sevenDayAverage(r.daily, day);
+  const daily = await loadDaily(env, userId, day);
+  const latest = weightOnOrBefore(daily, day);
+  const avg = sevenDayAverage(daily, day);
   return {
     date: day,
     weight: { latestKg: latest ? toKg(latest.weightG) : null, latestDate: latest?.date ?? null, avg7Kg: avg ? toKg(avg.avgG) : null, avg7Days: avg?.days ?? null },
-    activity: activityOf(day, r.daily, r),
   };
 }
 
 export async function trends(env: Env, userId: string, days: 7 | 30 | 90, now: number): Promise<Trends> {
   const to = await today(env, userId, now);
   const from = addDays(to, -(days - 1));
-  const r = await loadRange(env, userId, from, to);
+  const daily = await loadDaily(env, userId, to);
   const weight: Trends['weight'] = [];
-  const activity: Trends['activity'] = [];
   for (let d = from; d <= to; d = addDays(d, 1)) {
-    const v = r.daily.get(d);
-    const avg = sevenDayAverage(r.daily, d);
+    const v = daily.get(d);
+    const avg = sevenDayAverage(daily, d);
     weight.push({ date: d, kg: v === undefined ? null : toKg(v), avg7Kg: avg ? toKg(avg.avgG) : null, avg7Days: avg?.days ?? null });
-    // A day without sessions or override is a gap, never 0.
-    const hasData = r.overrides.has(d) || r.strength.has(d) || r.cardio.has(d);
-    const a = activityOf(d, r.daily, r);
-    activity.push({ date: d, kcal: hasData ? a.kcal : null, source: a.source });
   }
-  return { from, to, weight, activity };
+  return { from, to, weight };
 }

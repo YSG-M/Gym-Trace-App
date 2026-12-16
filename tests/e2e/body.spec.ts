@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// Body metrics in the browser (Docs/features/body-metrics.md criteria 1, 5, 6, 9, 10):
-// needs-weight state, recording weights with the 7-day average, manual activity kcal and 恢复估算,
-// the settings switch, and no horizontal scroll. Uses the shared e2e database and deletes what it creates.
+// Body metrics in the browser (Docs/features/body-metrics.md criteria 1, 9, 10;
+// remove-activity-kcal.md criteria 1–2): recording weights with the 7-day average, no activity kcal
+// anywhere, the settings switch, and no horizontal scroll. Uses the shared e2e database and deletes what it creates.
 const USER = 'YSG';
 const PASS = process.env.E2E_PASSWORD ?? 'e2e-fixture-password';
 
@@ -40,7 +40,6 @@ const daysAgo = (n: number) => new Date(Date.now() - n * 86400000).toLocaleDateS
 async function cleanup(page: Page) {
   const list = await apiCall<{ id: string }[]>(page, 'GET', `/body/weights?from=${daysAgo(399)}&to=${daysAgo(0)}`);
   for (const w of list.body) await apiCall(page, 'DELETE', `/body/weights/${w.id}`);
-  await apiCall(page, 'DELETE', `/body/activity/${daysAgo(0)}`);
   await apiCall(page, 'PUT', '/settings/profile', { heightCm: null, showBodyMetrics: true });
 }
 
@@ -53,10 +52,10 @@ test.afterEach(async ({ page }) => {
   await cleanup(page);
 });
 
-test('no weight → kcal card asks for one; weights 70 and 72 show 72.0 kg and a 71.0 kg average over 2/7 days', async ({ page }) => {
+test('weights 70 and 72 show 72.0 kg and a 71.0 kg average over 2/7 days; no activity kcal card', async ({ page }) => {
   await page.reload();
-  const activity = page.getByTestId('body-activity-card');
-  await expect(activity).toContainText('先记录体重才能估算');
+  await expect(page.getByTestId('body-weight-card')).toBeVisible();
+  await expect(page.getByTestId('body-activity-card')).toHaveCount(0);
 
   // Earlier entry through the API, today's through the form (with one invalid try first).
   expect((await apiCall(page, 'POST', '/body/weights', { id: crypto.randomUUID(), localDate: daysAgo(2), weightKg: 70, note: null })).status).toBe(201);
@@ -73,25 +72,19 @@ test('no weight → kcal card asks for one; weights 70 and 72 show 72.0 kg and a
   await expect(weight).toContainText('72.0');
   await expect(weight).toContainText('71.0');
   await expect(weight).toContainText('2/7 天');
-  await expect(activity).toContainText('（估算）');
+  await expect(page.getByText('活动热量')).toHaveCount(0);
   await noHorizontalScroll(page);
   await page.setViewportSize({ width: 320, height: 700 });
   await noHorizontalScroll(page);
 });
 
-test('manual activity kcal replaces the estimate until 恢复估算', async ({ page }) => {
+test('progress 身体 shows the weight chart only, no kcal chart', async ({ page }) => {
   await apiCall(page, 'POST', '/body/weights', { id: crypto.randomUUID(), localDate: daysAgo(0), weightKg: 80, note: null });
-  await page.reload();
-  const card = page.getByTestId('body-activity-card');
-  await expect(card).toContainText('（估算）');
-  await card.getByRole('button', { name: '修改' }).click();
-  const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('活动热量（kcal）').fill('500');
-  await dialog.getByRole('button', { name: '保存' }).click();
-  await expect(card).toContainText('500 kcal（手动）');
-  await card.getByRole('button', { name: '恢复估算' }).click();
-  await expect(card).toContainText('（估算）');
-  await expect(card.getByRole('button', { name: '恢复估算' })).toHaveCount(0);
+  await page.goto('/progress?tab=body');
+  const trends = page.getByTestId('body-trends');
+  await expect(trends).toBeVisible();
+  await expect(trends).toContainText('体重');
+  await expect(page.getByText(/活动热量|kcal/)).toHaveCount(0);
 });
 
 test('settings switch hides the home cards and the progress 身体 tab; data is kept', async ({ page }) => {

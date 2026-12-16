@@ -101,8 +101,8 @@ textarea.input {
   font-size: var(--fs-small);
   color: var(--c-text-2);
 }
-.field .hint {
-  grid-column: auto;
+.more .field:has(input[type="date"]) {
+  grid-column: 1 / -1;
 }
 .derived {
   display: flex;

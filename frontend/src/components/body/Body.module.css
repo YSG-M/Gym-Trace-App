@@ -1,4 +1,4 @@
-.stack, .cards, .card {
+.stack, .card {
   display: flex;
   flex-direction: column;
   gap: var(--s-3);
@@ -23,9 +23,6 @@
   border: 2px solid currentColor;
   border-radius: 50%;
   padding: 7px;
-  color: var(--c-chart-2);
-}
-.card h2 svg.scale {
   color: var(--c-chart-1);
 }
 .row, .tags, .values {
@@ -38,20 +35,11 @@
   justify-content: space-between;
   min-height: var(--touch);
 }
-.tags span {
-  padding: 5px 10px;
-  font-size: var(--fs-small);
-  border-radius: var(--pill);
-  background: var(--c-peach);
-}
-.tags span + span {
-  background: var(--c-sky);
-}
 .note {
   font-size: var(--fs-small);
   color: var(--c-text-2);
 }
-.energy, .values strong {
+.values strong {
   font-size: clamp(21px, 5.9vw, 26px);
   font-weight: 750;
   line-height: 1.35;
@@ -142,12 +130,4 @@
 @media (max-width: 360px) {
   .card h2 { font-size: 16px; }
   .row button { padding-inline: var(--s-3); }
-}
-@media (min-width: 768px) {
-  .cards {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    gap: var(--s-4);
-  }
 }

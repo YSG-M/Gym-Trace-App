@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { Alert } from '../components/Alert';
 import { Button } from '../components/Button';
 import { ExerciseBlock } from '../components/ExerciseBlock';
+import { useProgressionSetting } from '../lib/progression';
 import { Modal } from '../components/Modal';
 import { Teaching } from '../components/Teaching';
 import { api } from '../lib/api';
@@ -65,6 +66,7 @@ export function WorkoutPage() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const d = useWorkoutDraft(id);
+  const { enabled: progression } = useProgressionSetting();
   const now = useNow(1000);
   const [catalog, setCatalog] = useState<Exercise[]>([]);
   const [equipment, setEquipment] = useState<Equipment[]>([]);
@@ -249,6 +251,8 @@ export function WorkoutPage() {
             index={i}
             count={w.exercises.length}
             previous={w.previous[e.comparisonKey]}
+            suggestion={w.suggestions?.[e.id]}
+            progression={progression === true}
             currentSetId={current}
             live
             catalog={catalog}

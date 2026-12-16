@@ -9,7 +9,9 @@ export const BACKUP_FORMAT = 'replog-backup';
 // v3 (S06): exercise_media (metadata + local asset path/sha256 manifest; video FILES are not in the JSON),
 // creators, saved_videos, video_exercise_links. v1/v2 files are upgraded (empty media/favourites).
 // v4 (body metrics, 2026-12-14): body_weights, daily_activity_overrides, settings height_cm + show_body_metrics.
-export const BACKUP_SCHEMA_VERSION = 4;
+// v5 (S07 + kcal removal, 2026-12-16): drops daily_activity_overrides; equipment_profiles increment_g /
+// increment_level, workout_exercises.effort, settings show_progression. v4 files are upgraded on import.
+export const BACKUP_SCHEMA_VERSION = 5;
 /** Oldest backup version this build can upgrade and import. */
 export const MIN_SUPPORTED_VERSION = 1;
 export const MAX_BACKUP_BYTES = 8 * 1024 * 1024;
@@ -52,6 +54,7 @@ export const SETTINGS_COLS: Col[] = [
   text('focus_series', true),
   int('height_cm', true, 100, 250),
   bool('show_body_metrics'),
+  bool('show_progression'),
   int('updated_at'),
 ];
 
@@ -70,6 +73,8 @@ export const TABLES: TableSpec[] = [
       text('seat_setting', true),
       text('handle', true),
       text('notes', true),
+      int('increment_g', true, 1, 100000),
+      int('increment_level', true, 1, 50),
       int('updated_at'),
     ],
   },
@@ -197,6 +202,7 @@ export const TABLES: TableSpec[] = [
       bool('skipped'),
       text('notes', true),
       oneOf('measure', ['reps', 'duration']),
+      oneOf('effort', ['easy', 'ok', 'hard', 'discomfort'], true),
     ],
   },
   {
@@ -318,10 +324,6 @@ export const TABLES: TableSpec[] = [
       int('created_at'),
       int('updated_at'),
     ],
-  },
-  {
-    table: 'daily_activity_overrides',
-    cols: [id(), { name: 'local_date', kind: 'date' }, int('kcal', false, 0, 10000), int('updated_at')],
   },
 ];
 

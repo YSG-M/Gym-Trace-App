@@ -1,7 +1,7 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import type { AppEnv } from '../env';
 import { apiError, requireCsrf, requireSession } from '../middleware';
-import { CreateWeightSchema, OverrideSchema, ProfileSchema, SummarySchema, TrendsSchema, WeightInputSchema, WeightSchema } from '../body/schemas';
+import { CreateWeightSchema, ProfileSchema, SummarySchema, TrendsSchema, WeightInputSchema, WeightSchema } from '../body/schemas';
 import * as svc from '../body/service';
 import { addDays } from '../body/compute';
 import { ErrorSchema } from '../training/schemas';
@@ -13,7 +13,6 @@ const body = <T extends z.ZodType>(schema: T) => ({ body: { content: { 'applicat
 const common = { 400: err('Invalid request'), 401: err('No valid session'), 403: err('Bad Origin or CSRF token'), 404: err('Not found'), 422: err('Rejected value') };
 const dateStr = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const idParam = z.object({ id: z.uuid() });
-const dateParam = z.object({ date: dateStr });
 const MAX_LIST_DAYS = 400;
 
 export const bodyRoutes = new OpenAPIHono<AppEnv>({
@@ -75,34 +74,16 @@ bodyRoutes.openapi(
   },
 );
 
-// ---- Activity ------------------------------------------------------------------------------------
-bodyRoutes.openapi(
-  createRoute({ method: 'put', path: '/body/activity/{date}', summary: 'Override the day’s activity kcal', middleware: [requireSession, requireCsrf] as const, request: { params: dateParam, ...body(OverrideSchema) }, responses: { 200: json(SummarySchema, 'Summary of that day'), ...common } }),
-  async (c) => {
-    const { date } = c.req.valid('param');
-    await svc.setOverride(c.env, uid(c), date, c.req.valid('json').kcal, Date.now());
-    return c.json(await svc.summary(c.env, uid(c), date, Date.now()), 200);
-  },
-);
-bodyRoutes.openapi(
-  createRoute({ method: 'delete', path: '/body/activity/{date}', summary: 'Back to the estimate for that day', middleware: [requireSession, requireCsrf] as const, request: { params: dateParam }, responses: { 200: json(SummarySchema, 'Summary of that day'), ...common } }),
-  async (c) => {
-    const { date } = c.req.valid('param');
-    await svc.clearOverride(c.env, uid(c), date, Date.now());
-    return c.json(await svc.summary(c.env, uid(c), date, Date.now()), 200);
-  },
-);
-
 // ---- Read models ------------------------------------------------------------------------------------
 bodyRoutes.openapi(
-  createRoute({ method: 'get', path: '/body/summary', summary: 'Weight + activity kcal of one day (default today)', middleware: [requireSession, requireCsrf] as const, request: { query: z.object({ date: dateStr.optional() }) }, responses: { 200: json(SummarySchema, 'Summary'), ...common } }),
+  createRoute({ method: 'get', path: '/body/summary', summary: 'Weight summary of one day (default today)', middleware: [requireSession, requireCsrf] as const, request: { query: z.object({ date: dateStr.optional() }) }, responses: { 200: json(SummarySchema, 'Summary'), ...common } }),
   async (c) => c.json(await svc.summary(c.env, uid(c), c.req.valid('query').date, Date.now()), 200),
 );
 bodyRoutes.openapi(
   createRoute({
     method: 'get',
     path: '/body/trends',
-    summary: 'Daily weight, 7-day average and activity kcal for the last 7/30/90 days',
+    summary: 'Daily weight and 7-day average for the last 7/30/90 days',
     middleware: [requireSession, requireCsrf] as const,
     request: { query: z.object({ days: z.enum(['7', '30', '90']).default('30') }) },
     responses: { 200: json(TrendsSchema, 'Trends'), ...common },

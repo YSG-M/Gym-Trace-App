@@ -49,9 +49,8 @@ export function AppShell() {
 
       <nav className={styles.bottomNav} aria-label="主导航">
         {NAV.map(({ to, label, icon: Icon, end }) => (
-          <NavLink key={to} to={to} end={end} className={({ isActive }) => (isActive ? `${styles.tab} ${styles.tabActive}` : styles.tab)}>
-            <Icon size={22} aria-hidden="true" />
-            <span>{label}</span>
+          <NavLink key={to} to={to} end={end} aria-label={label} className={({ isActive }) => (isActive ? `${styles.tab} ${styles.tabActive}` : styles.tab)}>
+            <Icon size={24} aria-hidden="true" />
           </NavLink>
         ))}
       </nav>

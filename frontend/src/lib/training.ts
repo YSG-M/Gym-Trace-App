@@ -13,6 +13,10 @@ export type Equipment = {
   seatSetting: string | null;
   handle: string | null;
   notes: string | null;
+  /** S07 smallest load step (kg; per dumbbell for dumbbells). null = unknown → no increase suggested. */
+  incrementKg: number | null;
+  /** S07 smallest step in stack levels (scale 'level'). */
+  incrementLevel: number | null;
 };
 
 export type Measure = 'reps' | 'duration';
@@ -143,6 +147,20 @@ export type WorkoutExercise = {
   measure: Measure;
   comparisonKey: string;
   equipment: { code: string; name: string; machineNo: string | null; seatSetting: string | null; handle: string | null } | null;
+  /** S07 one-tap effort check (older local drafts may lack the field). */
+  effort?: Effort | null;
+};
+export type Effort = 'easy' | 'ok' | 'hard' | 'discomfort';
+/** S07 load suggestion (mirrors ProgressionSuggestion in backend/src/training/schemas.ts). */
+export type Suggestion = {
+  kind: 'increase' | 'confirm' | 'hold' | 'discomfort' | 'below_min' | 'no_increment';
+  unit: 'kg' | 'level';
+  load: number;
+  suggestedLoad: number | null;
+  repMin: number;
+  repMax: number;
+  referenceDate: string;
+  referenceSessionId: string;
 };
 export type Previous = {
   sessionId: string;
@@ -171,6 +189,8 @@ export type Workout = {
   cardioTargetSec: number | null;
   exercises: WorkoutExercise[];
   previous: Record<string, Previous>;
+  /** S07: per workout-exercise id; drafts only, refreshed from the server like `previous`. */
+  suggestions?: Record<string, Suggestion>;
 };
 export type WorkoutSummary = {
   id: string;
@@ -200,6 +220,7 @@ export function toSaveBody(w: Workout, baseRevision: number) {
       repMin: e.repMin,
       repMax: e.repMax,
       restSec: e.restSec,
+      effort: e.effort ?? null,
       sets: e.sets.map((s, i) => ({ ...s, setIndex: i })), // array order is the display order
     })),
   };

@@ -569,7 +569,7 @@ export function ExerciseFormPage() {
           </label>
         </div>
         {saveError ? <Alert>{saveError}</Alert> : null}
-        <div className={x.toolbar}>
+        <div className={`${x.toolbar} ${x.formActions}`}>
           <Button onClick={() => void save()} loading={busy}>
             保存
           </Button>

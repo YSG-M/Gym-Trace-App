@@ -58,7 +58,7 @@ export function useWorkoutDraft(workoutId: string) {
       d.baseRevision = server.revision;
       d.syncedSeq = sentSeq;
       if (d.editSeq === sentSeq) d.workout = server;
-      else d.workout = { ...d.workout, revision: server.revision, previous: server.previous };
+      else d.workout = { ...d.workout, revision: server.revision, previous: server.previous, suggestions: server.suggestions };
       if (alive.current) setWorkout(d.workout);
       await persist();
       setError(null);
@@ -151,7 +151,7 @@ export function useWorkoutDraft(workoutId: string) {
           setConflict(server);
           setStatus('conflict');
         } else {
-          if (server) local.workout = { ...local.workout, previous: server.previous };
+          if (server) local.workout = { ...local.workout, previous: server.previous, suggestions: server.suggestions };
           setStatus(server ? 'local' : 'offline');
           if (server) schedule(0);
           else retry.current = window.setTimeout(() => void syncNow(), RETRY_MS);
@@ -223,7 +223,7 @@ export function useWorkoutDraft(workoutId: string) {
       } else {
         // Explicit overwrite: local edits go on top of the server revision (creates a new revision).
         d.baseRevision = conflict.revision;
-        d.workout = { ...d.workout, previous: conflict.previous };
+        d.workout = { ...d.workout, previous: conflict.previous, suggestions: conflict.suggestions };
         d.editSeq += 1;
       }
       frozen.current = false;

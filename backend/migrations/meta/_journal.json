@@ -57,6 +57,13 @@
       "when": 1797236320811,
       "tag": "0007_body_metrics",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1797396584201,
+      "tag": "0008_s07_progression_drop_kcal",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,7 @@
 import type { Env } from '../env';
 import { ensureTraining, HttpError, isRealDate } from '../training/service';
 import { assetExt, cleanHttpUrl, isDerivedEmbed } from '../media/urls';
+import { defaultIncrement, type EquipmentSeed } from '../training/catalog';
 import {
   BACKUP_FORMAT,
   BACKUP_SCHEMA_VERSION,
@@ -108,7 +109,29 @@ export function upgradeBackup(raw: unknown): { file: BackupFile } | { error: str
     data = { ...data, settings, body_weights: [], daily_activity_overrides: [] };
     version = 4;
   }
-  return { file: { ...(raw as unknown as BackupFile), schemaVersion: version, data: data as BackupFile['data'] } };
+  if (version === 4) data = upgradeV4toV5(data);
+  return { file: { ...(raw as unknown as BackupFile), schemaVersion: BACKUP_SCHEMA_VERSION, data: data as BackupFile['data'] } };
+}
+
+/**
+ * v4 → v5 (S07, kcal removal): activity overrides are discarded (the feature is gone); new columns get
+ * the values migration 0008 gives existing rows.
+ */
+function upgradeV4toV5(data: Record<string, unknown>): Record<string, unknown> {
+  const rest = { ...data };
+  delete rest.daily_activity_overrides;
+  const map = (t: string, fn: (r: Record<string, unknown>) => Record<string, unknown>) =>
+    Array.isArray(rest[t]) ? (rest[t] as unknown[]).map((r) => (isObj(r) ? fn(r) : r)) : rest[t];
+  const settings = isObj(rest.settings) ? { show_progression: 1, ...rest.settings } : rest.settings;
+  return {
+    ...rest,
+    settings,
+    equipment_profiles: map('equipment_profiles', (r) => {
+      const inc = defaultIncrement(r.kind as EquipmentSeed['kind']);
+      return { increment_g: inc.incrementG, increment_level: inc.incrementLevel, ...r };
+    }),
+    workout_exercises: map('workout_exercises', (r) => ({ effort: null, ...r })),
+  };
 }
 
 /** v1 → v2 (S05): new columns get the values migration 0005 gives existing rows. Malformed parts are left for validation. */
@@ -249,7 +272,6 @@ export function validateBackup(file: BackupFile, builtins: Builtins): { issues: 
   uniq('equipment_profiles', (r) => r.code as string, '器械代码');
   uniq('exercises', (r) => r.code as string, '动作代码');
   uniq('plans', (r) => r.template_code as string, '计划模板');
-  uniq('daily_activity_overrides', (r) => r.local_date as string, '热量手动值日期');
   uniq('plan_days', (r) => `${r.plan_id}#${r.position}`, '计划日位置');
   uniq('cardio_offers', (r) => r.strength_session_id as string, '有氧建议');
   uniq('exercise_favorites', (r) => r.exercise_id as string, '收藏');

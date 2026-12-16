@@ -157,7 +157,8 @@ test('S02 gate: push/pull cardio suggestion, timer with pause, skip, leg-day man
 
   // Offline edit is kept locally and synced after reconnecting; reload restores the saved state.
   await context.setOffline(true);
-  await page.getByLabel('器械显示热量（kcal）').fill('310');
+  await expect(page.getByLabel('器械显示热量（kcal）')).toHaveCount(0); // field removed 2026-12-16
+  await page.getByLabel('主观强度（1–10）').fill('7');
   await expect(syncStatus(page)).toHaveAttribute('data-status', 'offline');
   await context.setOffline(false);
   await expect(syncStatus(page)).toHaveAttribute('data-status', 'synced', { timeout: 15_000 });
@@ -174,7 +175,7 @@ test('S02 gate: push/pull cardio suggestion, timer with pause, skip, leg-day man
   await expect(data).toContainText('30:00');
   await expect(data).toContainText('8.0 km/h');
   await expect(data).toContainText('7:30 /km');
-  await expect(data).toContainText('310 kcal（器械估计/手填）');
+  await expect(data).toContainText('7 / 10');
   await noHorizontalScroll(page);
   // A repeated finish is a no-op.
   expect((await apiCall(page, 'POST', `/cardio/${cardioId}/finish`, { requestId: crypto.randomUUID(), baseRevision: 1 })).body.alreadyFinished).toBe(true);

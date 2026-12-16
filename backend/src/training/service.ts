@@ -1,5 +1,7 @@
 import type { Env } from '../env';
-import { EQUIPMENT, EXERCISES, estimateMinutes, LAST_BUILTIN_ID, PPL_TEMPLATE_CODE, type Measure, type Scale, type WeightMode } from './catalog';
+import { suggestionsFor, type DraftExercise } from './suggestions';
+import type { Effort } from './progression';
+import { defaultIncrement, EQUIPMENT, EXERCISES, estimateMinutes, LAST_BUILTIN_ID, PPL_TEMPLATE_CODE, type Measure, type Scale, type WeightMode } from './catalog';
 import { LIBRARY } from './library';
 import type { Plan, SaveWorkoutInput, SetInput, Workout } from './schemas';
 import { CUSTOM_SLOT, slotByCode, templateByCode, type TemplateSeed } from './templates';
@@ -79,7 +81,10 @@ export async function ensureTraining(env: Env, userId: string, now: number): Pro
     mult: e.multiplier,
     measure: e.measure ?? 'reps',
   }));
-  const eqRows = EQUIPMENT.map((e) => ({ id: crypto.randomUUID(), code: e.code, name: e.name, kind: e.kind, available: e.available ? 1 : 0, scale: e.scale }));
+  const eqRows = EQUIPMENT.map((e) => {
+    const inc = defaultIncrement(e.kind);
+    return { id: crypto.randomUUID(), code: e.code, name: e.name, kind: e.kind, available: e.available ? 1 : 0, scale: e.scale, incG: inc.incrementG, incLevel: inc.incrementLevel };
+  });
   const db = env.DB;
   // INSERT OR IGNORE: an older database only gains the new catalogue rows; user edits are never overwritten.
   const base = [
@@ -91,8 +96,8 @@ export async function ensureTraining(env: Env, userId: string, now: number): Pro
       .bind(JSON.stringify(exRows)),
     db
       .prepare(
-        `INSERT OR IGNORE INTO equipment_profiles (id, user_id, code, name, kind, available, scale, updated_at)
-         SELECT ${J('id')}, ?, ${J('code')}, ${J('name')}, ${J('kind')}, ${J('available')}, ${J('scale')}, ? FROM json_each(?)`,
+        `INSERT OR IGNORE INTO equipment_profiles (id, user_id, code, name, kind, available, scale, increment_g, increment_level, updated_at)
+         SELECT ${J('id')}, ?, ${J('code')}, ${J('name')}, ${J('kind')}, ${J('available')}, ${J('scale')}, ${J('incG')}, ${J('incLevel')}, ? FROM json_each(?)`,
       )
       .bind(userId, now, JSON.stringify(eqRows)),
   ];
@@ -197,6 +202,8 @@ type EquipRow = {
   seat_setting: string | null;
   handle: string | null;
   notes: string | null;
+  increment_g: number | null;
+  increment_level: number | null;
 };
 export type ExerciseRow = {
   id: string;
@@ -246,6 +253,8 @@ const equipmentOut = (e: EquipRow) => ({
   seatSetting: e.seat_setting,
   handle: e.handle,
   notes: e.notes,
+  incrementKg: e.increment_g === null ? null : e.increment_g / 1000,
+  incrementLevel: e.increment_level,
 });
 
 export async function listEquipment(env: Env, userId: string) {
@@ -256,7 +265,16 @@ export async function patchEquipment(
   env: Env,
   userId: string,
   id: string,
-  p: { available?: boolean; scale?: Scale; machineNo?: string | null; seatSetting?: string | null; handle?: string | null; notes?: string | null },
+  p: {
+    available?: boolean;
+    scale?: Scale;
+    machineNo?: string | null;
+    seatSetting?: string | null;
+    handle?: string | null;
+    notes?: string | null;
+    incrementKg?: number | null;
+    incrementLevel?: number | null;
+  },
   now: number,
 ) {
   const row = await env.DB.prepare('SELECT * FROM equipment_profiles WHERE id = ? AND user_id = ?').bind(id, userId).first<EquipRow>();
@@ -267,7 +285,7 @@ export async function patchEquipment(
   }
   const v = (k: keyof typeof p, cur: unknown) => (p[k] === undefined ? cur : p[k] === '' ? null : p[k]);
   await env.DB.prepare(
-    'UPDATE equipment_profiles SET available = ?, scale = ?, machine_no = ?, seat_setting = ?, handle = ?, notes = ?, updated_at = ? WHERE id = ? AND user_id = ?',
+    'UPDATE equipment_profiles SET available = ?, scale = ?, machine_no = ?, seat_setting = ?, handle = ?, notes = ?, increment_g = ?, increment_level = ?, updated_at = ? WHERE id = ? AND user_id = ?',
   )
     .bind(
       (p.available ?? bool(row.available)) ? 1 : 0,
@@ -276,6 +294,8 @@ export async function patchEquipment(
       v('seatSetting', row.seat_setting),
       v('handle', row.handle),
       v('notes', row.notes),
+      p.incrementKg === undefined ? row.increment_g : p.incrementKg === null ? null : Math.round(p.incrementKg * 1000),
+      p.incrementLevel === undefined ? row.increment_level : p.incrementLevel,
       now,
       id,
       userId,
@@ -625,6 +645,7 @@ type WeRow = {
   skipped: number;
   notes: string | null;
   measure: Measure;
+  effort: Effort | null;
 };
 type WsRow = {
   id: string;
@@ -648,11 +669,11 @@ type WsRow = {
 };
 
 const EX_COLS =
-  'id, session_id, user_id, exercise_id, name, primary_muscles, target_sets, rep_min, rep_max, rest_sec, equipment_snapshot, weight_mode, scale, comparison_key, position, skipped, notes, measure';
+  'id, session_id, user_id, exercise_id, name, primary_muscles, target_sets, rep_min, rep_max, rest_sec, equipment_snapshot, weight_mode, scale, comparison_key, position, skipped, notes, measure, effort';
 const SET_COLS =
   'id, workout_exercise_id, session_id, user_id, set_index, group_id, set_type, weight_g, level, assist_g, reps, side, load_multiplier, rir, status, completed_at, notes, pain_flag, form_flag, duration_sec';
 const exInsertSql = (guard: boolean) =>
-  `INSERT INTO workout_exercises (${EX_COLS}) SELECT ${J('id')}, ?1, ?2, ${J('exercise_id')}, ${J('name')}, ${J('primary_muscles')}, ${J('target_sets')}, ${J('rep_min')}, ${J('rep_max')}, ${J('rest_sec')}, ${J('equipment_snapshot')}, ${J('weight_mode')}, ${J('scale')}, ${J('comparison_key')}, ${J('position')}, ${J('skipped')}, ${J('notes')}, ${J('measure')} FROM json_each(?3)` +
+  `INSERT INTO workout_exercises (${EX_COLS}) SELECT ${J('id')}, ?1, ?2, ${J('exercise_id')}, ${J('name')}, ${J('primary_muscles')}, ${J('target_sets')}, ${J('rep_min')}, ${J('rep_max')}, ${J('rest_sec')}, ${J('equipment_snapshot')}, ${J('weight_mode')}, ${J('scale')}, ${J('comparison_key')}, ${J('position')}, ${J('skipped')}, ${J('notes')}, ${J('measure')}, ${J('effort')} FROM json_each(?3)` +
   (guard ? ' WHERE EXISTS (SELECT 1 FROM workout_sessions WHERE id = ?1 AND write_token = ?4)' : '');
 const setInsertSql = (guard: boolean) =>
   `INSERT INTO workout_sets (${SET_COLS}) SELECT ${J('id')}, ${J('workout_exercise_id')}, ?1, ?2, ${J('set_index')}, ${J('group_id')}, ${J('set_type')}, ${J('weight_g')}, ${J('level')}, ${J('assist_g')}, ${J('reps')}, ${J('side')}, ${J('load_multiplier')}, ${J('rir')}, ${J('status')}, ${J('completed_at')}, ${J('notes')}, ${J('pain_flag')}, ${J('form_flag')}, ${J('duration_sec')} FROM json_each(?3)` +
@@ -685,7 +706,13 @@ export async function getWorkout(env: Env, userId: string, id: string): Promise<
     env.DB.prepare('SELECT * FROM workout_exercises WHERE session_id = ? ORDER BY position, id').bind(id).all<WeRow>(),
     env.DB.prepare('SELECT * FROM workout_sets WHERE session_id = ? ORDER BY set_index, side, id').bind(id).all<WsRow>(),
   ]);
-  const previous = s.status === 'draft' ? await previousFor(env, userId, id, [...new Set(exs.results.map((e) => e.comparison_key))]) : {};
+  const draft = s.status === 'draft';
+  const [previous, suggestions] = draft
+    ? await Promise.all([
+        previousFor(env, userId, id, [...new Set(exs.results.map((e) => e.comparison_key))]),
+        suggestionsFor(env, userId, id, exs.results.map(draftExercise)),
+      ])
+    : [{}, {}];
   return {
     id: s.id,
     status: s.status,
@@ -706,6 +733,7 @@ export async function getWorkout(env: Env, userId: string, id: string): Promise<
     advancedPlan: bool(s.advanced_plan),
     cardioTargetSec: s.cardio_target_sec,
     previous,
+    suggestions,
     exercises: exs.results.map((e) => ({
       id: e.id,
       exerciseId: e.exercise_id,
@@ -723,6 +751,7 @@ export async function getWorkout(env: Env, userId: string, id: string): Promise<
       position: e.position,
       skipped: bool(e.skipped),
       notes: e.notes,
+      effort: e.effort,
       sets: sets.results
         .filter((x) => x.workout_exercise_id === e.id)
         .map((x) => ({
@@ -747,6 +776,15 @@ export async function getWorkout(env: Env, userId: string, id: string): Promise<
     })),
   };
 }
+
+const draftExercise = (e: WeRow): DraftExercise => ({
+  id: e.id,
+  comparisonKey: e.comparison_key,
+  equipmentCode: parse<{ code: string } | null>(e.equipment_snapshot, null)?.code ?? null,
+  targetSets: e.target_sets,
+  repMin: e.rep_min,
+  repMax: e.rep_max,
+});
 
 /** Most recent valid (completed, not deleted) working sets for each comparison key. Suggestion only. */
 async function previousFor(env: Env, userId: string, excludeId: string, keys: string[]): Promise<Workout['previous']> {
@@ -1045,6 +1083,7 @@ export async function saveWorkout(env: Env, userId: string, id: string, input: S
       position: e.position,
       skipped: e.skipped ? 1 : 0,
       notes: e.notes,
+      effort: e.effort ?? null,
     });
     for (const x of e.sets) {
       setRows.push(setRow(x, e.id, snap.weight_mode, snap.scale, snap.measure, now, `${snap.name} 第 ${x.setIndex + 1} 组`));

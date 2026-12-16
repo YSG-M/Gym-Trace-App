@@ -1,29 +1,19 @@
-// Body metrics data layer (Docs/features/body-metrics.md): types, API calls, form validation.
+// Body metrics data layer (Docs/features/body-metrics.md; activity kcal removed 2026-12-16): types, API calls, form validation.
 // UI components call these; they hold no markup.
 import { api } from './api';
 import { uuid } from './training';
 
 export type Profile = { heightCm: number | null; showBodyMetrics: boolean };
 export type Weight = { id: string; localDate: string; recordedAt: number; weightKg: number; note: string | null };
-export type ActivitySource = 'estimate' | 'manual' | 'needs_weight';
 export type BodySummary = {
   date: string;
   weight: { latestKg: number | null; latestDate: string | null; avg7Kg: number | null; avg7Days: number | null };
-  activity: {
-    source: ActivitySource;
-    kcal: number | null;
-    estimateKcal: number | null;
-    strengthKcal: number | null;
-    cardioKcal: number | null;
-    uncounted: number;
-  };
 };
 export type TrendDays = 7 | 30 | 90;
 export type BodyTrends = {
   from: string;
   to: string;
   weight: { date: string; kg: number | null; avg7Kg: number | null; avg7Days: number | null }[];
-  activity: { date: string; kcal: number | null; source: ActivitySource }[];
 };
 export type WeightForm = { localDate: string; weightKg: string; note: string };
 
@@ -32,9 +22,6 @@ export const saveProfile = (p: Profile, csrf: string) => api<Profile>('/settings
 export const getSummary = (date?: string) => api<BodySummary>('/body/summary' + (date ? `?date=${encodeURIComponent(date)}` : ''));
 export const getTrends = (days: TrendDays) => api<BodyTrends>(`/body/trends?days=${days}`);
 export const listWeights = () => api<Weight[]>('/body/weights');
-export const setActivityOverride = (date: string, kcal: number, csrf: string) =>
-  api<BodySummary>(`/body/activity/${date}`, { method: 'PUT', body: { kcal }, csrf });
-export const clearActivityOverride = (date: string, csrf: string) => api<BodySummary>(`/body/activity/${date}`, { method: 'DELETE', csrf });
 export const deleteWeight = (id: string, csrf: string) => api<void>(`/body/weights/${id}`, { method: 'DELETE', csrf });
 
 /** Create (new id each time the form is opened, so a retry of the same submit is idempotent) or edit. */
@@ -71,20 +58,6 @@ export function validateHeight(v: string): { ok: true; value: number | null } | 
   return { ok: true, value: cm };
 }
 
-export function validateKcal(v: string): { ok: true; value: number } | { ok: false; error: string } {
-  const raw = v.trim();
-  if (!/^\d+$/.test(raw)) return { ok: false, error: '请输入整数热量' };
-  const n = Number(raw);
-  if (n > 10000) return { ok: false, error: '热量应在 0–10000 kcal 之间' };
-  return { ok: true, value: n };
-}
-
 // ---- Display helpers (text only, no markup) --------------------------------------------------------
 export const fmtKg = (v: number | null) => (v === null ? '—' : v.toFixed(1));
-export function activityLabel(a: BodySummary['activity']): string {
-  if (a.source === 'needs_weight') return '先记录体重才能估算';
-  if (a.source === 'manual') return `${a.kcal} kcal（手动）`;
-  return `约 ${a.kcal} kcal（估算）`;
-}
-export const uncountedNote = (n: number) => (n > 0 ? `${n} 次无时长未计入` : '');
 export const coverageLabel = (days: number | null) => (days === null ? '' : `${days}/7 天`);

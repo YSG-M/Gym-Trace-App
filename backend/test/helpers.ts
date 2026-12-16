@@ -58,7 +58,7 @@ export async function client() {
 /** Storage is shared by tests in a file: wipe training data (keeps users and the built-in catalogue). */
 export async function resetTraining() {
   await baseEnv.DB.batch([
-    ...['body_weights', 'daily_activity_overrides', 'video_exercise_links', 'saved_videos', 'creators', 'exercise_media', 'cardio_offers', 'cardio_sessions', 'user_settings', 'workout_sets', 'workout_exercises', 'workout_sessions', 'plan_day_exercises', 'plan_days', 'plans', 'equipment_profiles', 'exercise_favorites'].map((t) =>
+    ...['body_weights', 'video_exercise_links', 'saved_videos', 'creators', 'exercise_media', 'cardio_offers', 'cardio_sessions', 'user_settings', 'workout_sets', 'workout_exercises', 'workout_sessions', 'plan_day_exercises', 'plan_days', 'plans', 'equipment_profiles', 'exercise_favorites'].map((t) =>
       baseEnv.DB.prepare(`DELETE FROM ${t}`),
     ),
     // S05: custom exercises are per user; built-ins (user_id NULL) stay.

@@ -1,0 +1,39 @@
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: var(--touch);
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.toggle span {
+  flex: none;
+  width: 48px;
+  padding: 3px;
+  border-radius: var(--pill);
+  background: var(--c-text-2);
+}
+.toggle span::after {
+  content: '';
+  display: block;
+  width: 22px;
+  height: 22px;
+  background: var(--c-surface);
+  border-radius: 50%;
+}
+.toggle[aria-checked="true"] span {
+  background: var(--c-success);
+}
+.toggle[aria-checked="true"] span::after {
+  margin-left: auto;
+}
+.toggle:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

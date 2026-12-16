@@ -1,5 +1,7 @@
 import { Check, ChevronDown, ChevronUp, MoreHorizontal } from 'lucide-react';
 import { useState } from 'react';
+import { adoptSuggestion, canAdopt, EFFORT_OPTIONS, effortReady, setEffort, suggestionText } from '../lib/progression';
+import type { Suggestion } from '../lib/training';
 import { completeBlocker, fmtLoad, fmtTarget, loadField, uuid, type Exercise, type Previous, type WorkoutExercise, type WorkoutSet } from '../lib/training';
 import { Button } from './Button';
 import { NumberCell } from './NumberCell';
@@ -10,6 +12,8 @@ type Props = {
   index: number;
   count: number;
   previous?: Previous;
+  suggestion?: Suggestion;
+  progression?: boolean;
   currentSetId?: string | null;
   live: boolean; // live workout (timer, previous) vs. history edit
   catalog?: Exercise[]; // for replacement
@@ -71,7 +75,38 @@ function prevFor(e: WorkoutExercise, prev: Previous | undefined, s: WorkoutSet) 
   return pool[groupOrder] ?? null;
 }
 
-export function ExerciseBlock({ exercise: e, index, count, previous, currentSetId, live, catalog, onEdit, onToggleSet, onMove, onReplace, onRemove, onTeach }: Props) {
+function SuggestionLine({ exercise, suggestion, onEdit }: Pick<Props, 'exercise' | 'onEdit'> & { suggestion: Suggestion }) {
+  const [hidden, setHidden] = useState(false);
+  if (hidden) return null;
+  return (
+    <div className={styles.suggestion} data-testid="progression-suggestion" data-kind={suggestion.kind}>
+      <span>{suggestionText(suggestion, exercise.targetSets)}</span>
+      <div>
+        {canAdopt(suggestion) && (
+          <Button type="button" onClick={() => onEdit((x) => adoptSuggestion(x, suggestion))}>采用</Button>
+        )}
+        <button type="button" className={styles.link} onClick={() => setHidden(true)}>忽略</button>
+      </div>
+    </div>
+  );
+}
+
+function EffortRow({ exercise, onEdit }: Pick<Props, 'exercise' | 'onEdit'>) {
+  return (
+    <div role="radiogroup" aria-label="动作感受" className={styles.effort}>
+      <p>动作感受 <span>选填</span></p>
+      {EFFORT_OPTIONS.map(({ value, label }) => (
+        <label key={value}>
+          <input type="radio" name={`effort-${exercise.id}`} checked={exercise.effort === value}
+            onChange={() => onEdit((x) => setEffort(x, value))} />
+          <span>{label}</span>
+        </label>
+      ))}
+    </div>
+  );
+}
+
+export function ExerciseBlock({ exercise: e, index, count, previous, suggestion, progression, currentSetId, live, catalog, onEdit, onToggleSet, onMove, onReplace, onRemove, onTeach }: Props) {
   const [menu, setMenu] = useState(false);
   const [openSet, setOpenSet] = useState<string | null>(null);
   const [hint, setHint] = useState<string | null>(null);
@@ -186,6 +221,7 @@ export function ExerciseBlock({ exercise: e, index, count, previous, currentSetI
         </div>
       ) : null}
 
+      {live && progression && suggestion && <SuggestionLine exercise={e} suggestion={suggestion} onEdit={onEdit} />}
       <div className={styles.table} role="table" aria-label={`${e.name} 组记录`}>
         <div className={`${styles.row} ${styles.th}`} role="row">
           <span role="columnheader">组</span>
@@ -318,6 +354,7 @@ export function ExerciseBlock({ exercise: e, index, count, previous, currentSetI
           {hint}
         </p>
       ) : null}
+      {live && progression && effortReady(e) && <EffortRow exercise={e} onEdit={onEdit} />}
       <div className={styles.actions}>
         <button type="button" className={styles.link} onClick={() => onEdit((x) => void x.sets.push(blankSet(x, 'working')))}>
           + 添加组

@@ -4,6 +4,8 @@ import { Link, useNavigate } from 'react-router';
 import { Alert } from '../components/Alert';
 import { ProfileSettings } from '../components/body/ProfileSettings';
 import { Button } from '../components/Button';
+import { setProgressionSetting, useProgressionSetting } from '../lib/progression';
+import q from './SettingsPage.module.css';
 import { Modal } from '../components/Modal';
 import { NumberCell } from '../components/NumberCell';
 import { api } from '../lib/api';
@@ -11,6 +13,38 @@ import { useAuth } from '../lib/auth';
 import { clearUser, hasPending, listDrafts } from '../lib/draftStore';
 import { APP_TIMEZONE, formatDateTime } from '../lib/date';
 import styles from './Page.module.css';
+
+function ProgressionSwitch({ csrf }: { csrf: string }) {
+  const { enabled, setEnabled, error, setError } = useProgressionSetting();
+  const [busy, setBusy] = useState(false);
+
+  async function toggle() {
+    setBusy(true);
+    setError(null);
+    try {
+      const result = await setProgressionSetting(!enabled, csrf);
+      setEnabled(result.enabled);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '保存失败，请重试');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className={styles.panel} aria-labelledby="strength-set-h">
+      <h2 id="strength-set-h" className={styles.section}>力量训练</h2>
+      <button type="button" role="switch" className={q.toggle} aria-checked={enabled === true}
+        disabled={busy || enabled === null} aria-busy={busy || (enabled === null && !error)}
+        aria-describedby="progression-hint" onClick={() => void toggle()}>
+        显示加重建议
+        <span aria-hidden="true" />
+      </button>
+      <p className={styles.text} id="progression-hint">关闭后也会隐藏动作感受选项。</p>
+      {error && <Alert>{error}</Alert>}
+    </section>
+  );
+}
 
 export function SettingsPage() {
   const { state, logout } = useAuth();
@@ -97,6 +131,7 @@ export function SettingsPage() {
         </dl>
       </section>
       <ProfileSettings csrf={s.csrfToken} />
+      <ProgressionSwitch csrf={s.csrfToken} />
       <section className={styles.panel} aria-labelledby="cardio-set-h">
         <h2 id="cardio-set-h" className={styles.section}>
           有氧

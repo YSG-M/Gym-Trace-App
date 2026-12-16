@@ -19,6 +19,7 @@ export const WeightModeSchema = z.enum(['machine_display', 'dumbbell_each', 'ext
 export const ScaleSchema = z.enum(['kg', 'level', 'none']);
 export const DayKeySchema = z.enum(['push', 'pull', 'legs', 'rest', 'train']);
 export const MeasureSchema = z.enum(['reps', 'duration']);
+export const EffortSchema = z.enum(['easy', 'ok', 'hard', 'discomfort']);
 export const CardioTypeSchema = z.enum(['treadmill_run', 'treadmill_walk', 'cycle', 'outdoor_walk']);
 
 // ---- Equipment / exercises --------------------------------------------------
@@ -34,6 +35,8 @@ export const EquipmentSchema = z
     seatSetting: z.string().nullable(),
     handle: z.string().nullable(),
     notes: z.string().nullable(),
+    incrementKg: z.number().nullable().openapi({ description: 'S07 smallest load step in kg (per dumbbell for dumbbells); null = unknown' }),
+    incrementLevel: z.number().int().nullable().openapi({ description: "S07 smallest step in stack levels (scale 'level'); null = unknown" }),
   })
   .openapi('Equipment');
 
@@ -46,6 +49,8 @@ export const EquipmentPatchSchema = z
     seatSetting: shortText.optional(),
     handle: shortText.optional(),
     notes: note.optional(),
+    incrementKg: kg.refine((v) => v > 0 && v <= 100, '0–100 kg').nullable().optional(),
+    incrementLevel: z.number().int().min(1).max(50).nullable().optional(),
   })
   .strict()
   .openapi('EquipmentPatch');
@@ -304,6 +309,9 @@ export const WorkoutExerciseInputSchema = z
     repMin: z.number().int().min(0).max(600).nullable(),
     repMax: z.number().int().min(0).max(600).nullable(),
     restSec: z.number().int().min(0).max(900).nullable(),
+    effort: EffortSchema.nullable()
+      .default(null)
+      .openapi({ description: 'S07 one-tap effort check after the last set; older clients omit it' }),
     sets: z.array(SetSchema).max(40),
   })
   .openapi('WorkoutExerciseInput');
@@ -338,6 +346,22 @@ export const PreviousSchema = z
   })
   .openapi('PreviousPerformance');
 
+/** S07 suggestion. Loads are kg for 'kg' units and stack levels for 'level'. */
+export const SuggestionSchema = z
+  .object({
+    kind: z.enum(['increase', 'confirm', 'hold', 'discomfort', 'below_min', 'no_increment']),
+    unit: z.enum(['kg', 'level']),
+    load: z.number().openapi({ description: 'Load of the reference workout' }),
+    suggestedLoad: z.number().nullable().openapi({ description: "Only for 'increase'" }),
+    repMin: z.number().int(),
+    repMax: z.number().int(),
+    referenceDate: localDate,
+    referenceSessionId: uuid,
+  })
+  .openapi('ProgressionSuggestion');
+
+export const ProgressionSettingSchema = z.object({ enabled: z.boolean() }).strict().openapi('ProgressionSetting');
+
 export const WorkoutSchema = z
   .object({
     id: uuid,
@@ -360,6 +384,9 @@ export const WorkoutSchema = z
     cardioTargetSec: z.number().int().nullable().openapi({ description: 'Plan-day cardio rule copied at start (null = no suggestion)' }),
     exercises: z.array(WorkoutExerciseSchema),
     previous: z.record(z.string(), PreviousSchema).openapi({ description: 'Last valid working sets per comparison key (suggestion only)' }),
+    suggestions: z
+      .record(z.string(), SuggestionSchema)
+      .openapi({ description: 'S07 load suggestion per workout-exercise id (drafts only; computed on read)' }),
   })
   .openapi('Workout');
 
