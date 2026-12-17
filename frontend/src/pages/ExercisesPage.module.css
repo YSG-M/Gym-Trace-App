@@ -111,10 +111,16 @@
   color: var(--c-warm);
 }
 .titleRow {
+  overflow-wrap: anywhere;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--s-2);
+}
+.original {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 .dl {
   display: grid;

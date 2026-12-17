@@ -2,8 +2,10 @@ import { Check, ChevronDown, ChevronUp, MoreHorizontal } from 'lucide-react';
 import { useState } from 'react';
 import { adoptSuggestion, canAdopt, EFFORT_OPTIONS, effortReady, setEffort, suggestionText } from '../lib/progression';
 import type { Suggestion } from '../lib/training';
-import { completeBlocker, fmtLoad, fmtTarget, loadField, uuid, type Exercise, type Previous, type WorkoutExercise, type WorkoutSet } from '../lib/training';
+import { completeBlocker, fmtPrev, fmtTarget, loadField, uuid, type Exercise, type Previous, type WorkoutExercise, type WorkoutSet } from '../lib/training';
+import { applyCopy, planCopyLastSet } from '../lib/setCopy';
 import { Button } from './Button';
+import { ExercisePicker } from './ExercisePicker';
 import { NumberCell } from './NumberCell';
 import styles from './ExerciseBlock.module.css';
 
@@ -133,12 +135,15 @@ export function ExerciseBlock({ exercise: e, index, count, previous, suggestion,
         Object.assign(s, { weightKg: p.weightKg, level: p.level, assistKg: p.assistKg, reps: p.reps, durationSec: p.durationSec });
       }
     });
-  const copyLastSet = () =>
-    onEdit((x) => {
-      const filled = [...x.sets].reverse().find((s) => s[countKey] !== null || s[field.key] !== null);
-      const target = x.sets.find((s) => s.status === 'pending' && s.id !== filled?.id && s[countKey] === null && s[field.key] === null);
-      if (filled && target) Object.assign(target, { weightKg: filled.weightKg, level: filled.level, assistKg: filled.assistKg, reps: filled.reps, durationSec: filled.durationSec });
-    });
+  const copyLastSet = () => {
+    const plan = planCopyLastSet(e, currentSetId);
+    if (!plan.ok) {
+      setHint(plan.reason);
+      return;
+    }
+    setHint(null);
+    onEdit((x) => applyCopy(x, plan));
+  };
 
   const toggle = (s: WorkoutSet) => {
     if (s.status !== 'completed') {
@@ -204,19 +209,18 @@ export function ExerciseBlock({ exercise: e, index, count, previous, suggestion,
             <textarea className={styles.textarea} rows={2} maxLength={500} value={e.notes ?? ''} onChange={(ev) => onEdit((x) => void (x.notes = ev.target.value || null))} />
           </label>
           {onReplace && catalog ? (
-            <label className={styles.full}>
-              <span className={styles.small}>替换动作{hasCompleted ? '（已有完成组，不能替换；可在下方添加新动作）' : ''}</span>
-              <select className={styles.select} disabled={hasCompleted} value="" onChange={(ev) => ev.target.value && onReplace(ev.target.value)}>
-                <option value="">选择替换动作…</option>
-                {catalog
-                  .filter((c) => c.available && c.id !== e.exerciseId)
-                  .map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-              </select>
-            </label>
+            <div className={styles.full}>
+              <ExercisePicker
+                label="替换动作"
+                exercises={catalog}
+                recommendedIds={catalog.find((c) => c.id === e.exerciseId)?.substitutes.map((r) => r.exerciseId) ?? []}
+                currentId={e.exerciseId}
+                currentName={e.name}
+                disabled={hasCompleted}
+                disabledReason="已有完成组，不能替换；可在下方添加新动作"
+                onPick={onReplace}
+              />
+            </div>
           ) : null}
         </div>
       ) : null}
@@ -252,7 +256,7 @@ export function ExerciseBlock({ exercise: e, index, count, previous, suggestion,
                   </button>
                 </span>
                 <span role="cell" className={`${styles.prev} num`}>
-                  {live ? (p ? (timed ? `${fmtLoad(e, p)}·${p.durationSec ?? '—'}秒` : `${fmtLoad(e, p)}×${p.reps ?? '—'}`) : '—') : completed ? '完成' : s.status === 'skipped' ? '跳过' : '未完成'}
+                  {live ? (p ? fmtPrev(e, p) : '—') : completed ? '完成' : s.status === 'skipped' ? '跳过' : '未完成'}
                 </span>
                 <span role="cell">
                   <NumberCell

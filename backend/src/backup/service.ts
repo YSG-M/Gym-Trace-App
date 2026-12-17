@@ -118,6 +118,11 @@ export function upgradeBackup(raw: unknown): { file: BackupFile } | { error: str
     data = { ...data, exercise_hidden: [] };
     version = 6;
   }
+  if (version === 6) {
+    // v6 → v7: built-ins could not be renamed before.
+    data = { ...data, exercise_names: [] };
+    version = 7;
+  }
   return { file: { ...(raw as unknown as BackupFile), schemaVersion: BACKUP_SCHEMA_VERSION, data: data as BackupFile['data'] } };
 }
 
@@ -284,6 +289,11 @@ export function validateBackup(file: BackupFile, builtins: Builtins): { issues: 
   uniq('cardio_offers', (r) => r.strength_session_id as string, '有氧建议');
   uniq('exercise_favorites', (r) => r.exercise_id as string, '收藏');
   uniq('exercise_hidden', (r) => r.exercise_id as string, '已归档内置动作');
+  uniq('exercise_names', (r) => r.exercise_id as string, '内置动作改名');
+  for (const r of data.exercise_names) {
+    const name = typeof r.name === 'string' ? r.name.trim() : '';
+    if (!name || name.length > 30) issues.add(`exercise_names ${r.id}：名称须为 1–30 个字`);
+  }
   for (const r of data.exercises) {
     if (builtins.ids.has(r.id as string)) issues.add(`exercises：自定义动作 id 与内置动作冲突（${r.id}）`);
     if (builtins.codes.has(r.code as string)) issues.add(`exercises：自定义动作代码与内置动作冲突（${r.code}）`);
@@ -300,6 +310,7 @@ export function validateBackup(file: BackupFile, builtins: Builtins): { issues: 
   ref('plan_day_exercises', 'exercise_id', exerciseIds, '动作');
   ref('exercise_favorites', 'exercise_id', exerciseIds, '动作');
   ref('exercise_hidden', 'exercise_id', builtins.ids, '内置动作'); // custom exercises use their own archived_at
+  ref('exercise_names', 'exercise_id', builtins.ids, '内置动作'); // custom exercises are renamed in their own row
   ref('plans', 'last_advanced_session_id', sessions, '训练');
   ref('workout_sessions', 'plan_id', plans, '计划');
   ref('workout_sessions', 'plan_day_id', days, '计划日');

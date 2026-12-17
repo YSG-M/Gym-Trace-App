@@ -61,6 +61,7 @@ export const ExerciseSchema = z
     id: uuid,
     code: z.string(),
     name: z.string(),
+    originalName: z.string().nullable().openapi({ description: "Built-in's own name while the user has renamed it" }),
     nameEn: z.string().nullable(),
     aliases: z.array(z.string()),
     primaryMuscles: z.array(z.string()),
@@ -134,7 +135,6 @@ export const PlanExerciseSchema = z
   .object({
     id: uuid,
     slotCode: z.string(),
-    replaceAny: z.boolean().openapi({ description: 'User-added row: may be replaced by any available exercise' }),
     exerciseId: uuid,
     exerciseName: z.string(),
     weightMode: WeightModeSchema,

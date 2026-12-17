@@ -36,7 +36,7 @@ Worker: Hono app (backend/src/index.ts) → routes/* → <domain>/service.ts →
 | Frontend pages | frontend/src/pages | one page per route (logic + markup together today) |
 | Frontend components | frontend/src/components | shared UI pieces, charts; `ExerciseNameSuggest.tsx` = 名称 field with suggestions (new-exercise form only) |
 | Frontend data | frontend/src/data | static, generated data shipped with the app: `exercise-reference.json` (wger-derived, CC-BY-SA, built by `scripts/wger-import.mjs` from `scripts/wger/zh.json`; lazy chunk, never fetched from wger at runtime) |
-| Frontend lib | frontend/src/lib | API client and per-domain calls, auth context, drafts, dates, PWA; `body.ts` = body-metrics calls + form validation; `progression.ts` S07 helpers; `bodyParts.ts` body-part grouping; `sectionState.ts` remembered open/closed sections (localStorage, view preference only); `exerciseReference.ts` lazy load + name matching + form fill + API body for the wger reference (autofill and the 参考动作 page `/exercises/reference`) |
+| Frontend lib | frontend/src/lib | API client and per-domain calls, auth context, drafts, dates, PWA; `body.ts` = body-metrics calls + form validation; `progression.ts` S07 helpers; `bodyParts.ts` body-part grouping; `sectionState.ts` remembered open/closed sections (localStorage, view preference only); `exerciseReference.ts` lazy load + name matching + form fill + API body for the wger reference (autofill and the 参考动作 page `/exercises/reference`); `exercisePicker.ts` picker filtering/grouping (plan row 动作 + in-workout 替换动作, rendered by `components/ExercisePicker.tsx`); `exerciseRename.ts` built-in rename form state; `setCopy.ts` 复制上组 rule |
 | Styles | frontend/src/styles/global.css + `*.module.css` | design tokens (CSS variables) and component styles |
 
 ## 4. Dependency direction
@@ -98,8 +98,14 @@ Docs/features/remove-activity-kcal.md, Docs/features/progression.md.
   archived check works unchanged. Rejected: per-user editable copies of built-ins (larger change, same benefit as
   "new custom exercise"). Backup contract v6. Spec: Docs/features/archive-builtins.md.
 
+- 2026-12-17: built-ins can be renamed per user (name only). Same pattern as archiving: `exercise_names`
+  (migration 0010), merged by `loadExercises` into `name` with `original_name` kept for display and search;
+  the built-in name again deletes the record. Template plan slots accept any available exercise; a slot's
+  alternatives are only shown as recommendations (the `replaceAny` flag was removed). Backup contract v7.
+  Spec: Docs/features/workout-feedback-2026-12-17.md.
+
 ## 9. Known structural debt
-- frontend/src/pages/PlanPage.tsx (857 lines), ProgressPage.tsx (819) exceed
+- frontend/src/pages/PlanPage.tsx (845 lines), ProgressPage.tsx (819) exceed
   the ~500-line limit (ExercisesPage.tsx split 2026-12-16: form → ExerciseFormPage.tsx, helpers → exerciseShared.tsx); pages mix data logic and markup. Split when next touched.
-- backend/src/backup/service.ts (~640 lines) and backend/src/training/service.ts (1206 lines) exceed it;
+- backend/src/backup/service.ts (~640 lines) and backend/src/training/service.ts (1260 lines) and backend/src/training/plans.ts (531) exceed it;
   new export code goes to the owning domain (e.g. body/csv.ts) instead.

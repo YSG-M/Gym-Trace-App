@@ -154,6 +154,23 @@ export const exerciseHidden = sqliteTable(
   (t) => [uniqueIndex('exercise_hidden_uq').on(t.userId, t.exerciseId)],
 );
 
+/** The user's own name for a built-in exercise (shared row, so per user here); absent = the built-in name. */
+export const exerciseNames = sqliteTable(
+  'exercise_names',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id),
+    exerciseId: text('exercise_id')
+      .notNull()
+      .references(() => exercises.id),
+    name: text('name').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [uniqueIndex('exercise_names_uq').on(t.userId, t.exerciseId)],
+);
+
 export const plans = sqliteTable(
   'plans',
   {

@@ -6,6 +6,7 @@ import { Button } from '../components/Button';
 import { Modal } from '../components/Modal';
 import { NumberCell } from '../components/NumberCell';
 import { SectionToggle } from '../components/SectionToggle';
+import { ExercisePicker } from '../components/ExercisePicker';
 import { useSectionState } from '../lib/sectionState';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
@@ -159,7 +160,7 @@ export function PlanPage() {
     setEditing(e);
     setActionError(null);
     setDraft({ exerciseId: e.exerciseId, enabled: e.enabled, targetSets: e.targetSets, repMin: e.repMin, repMax: e.repMax, restSec: e.restSec, loadMultiplier: e.loadMultiplier });
-    if (e.replaceAny) void loadLibrary().catch(() => undefined);
+    void loadLibrary().catch(() => undefined); // the 动作 picker offers the whole library
   };
   const saveEdit = () => {
     if (!editing || !draft) return;
@@ -521,34 +522,15 @@ export function PlanPage() {
             <input type="checkbox" checked={draft.enabled} onChange={(e) => setDraft({ ...draft, enabled: e.target.checked })} />
             启用此动作
           </label>
-          {editing.replaceAny ? (
-            <label className={p.col}>
-              <span>动作</span>
-              <select className={p.input} value={draft.exerciseId} onChange={(e) => setDraft({ ...draft, exerciseId: e.target.value })}>
-                <option value={editing.exerciseId}>{editing.exerciseName}</option>
-                {(library ?? [])
-                  .filter((x) => x.available && x.id !== editing.exerciseId)
-                  .map((x) => (
-                    <option key={x.id} value={x.id}>
-                      {x.name}
-                    </option>
-                  ))}
-              </select>
-            </label>
-          ) : editing.alternatives.length ? (
-            <label className={p.col}>
-              <span>动作</span>
-              <select className={p.input} value={draft.exerciseId} onChange={(e) => setDraft({ ...draft, exerciseId: e.target.value })}>
-                <option value={editing.exerciseId}>{editing.exerciseName}</option>
-                {editing.alternatives.map((a) => (
-                  <option key={a.exerciseId} value={a.exerciseId} disabled={!a.available}>
-                    {a.name}
-                    {a.available ? '' : '（需先在器械设置中确认）'}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : null}
+          <ExercisePicker
+            label="动作"
+            exercises={library ?? []}
+            recommendedIds={editing.alternatives.filter((a) => a.available).map((a) => a.exerciseId)}
+            currentId={editing.exerciseId}
+            currentName={editing.exerciseName}
+            selectedId={draft.exerciseId === editing.exerciseId ? null : draft.exerciseId}
+            onPick={(id) => setDraft({ ...draft, exerciseId: id })}
+          />
           {editing.weightMode === 'dumbbell_each' && draft.exerciseId === editing.exerciseId ? (
             <label className={p.col}>
               <span>重量口径</span>
@@ -797,7 +779,7 @@ function AddExerciseModal({
     () =>
       (library ?? [])
         .filter((x) => x.available)
-        .filter((x) => !q || [x.name, x.nameEn ?? '', ...x.aliases, ...x.primaryMuscles].some((s) => s.toLowerCase().includes(q)))
+        .filter((x) => !q || [x.name, x.originalName ?? '', x.nameEn ?? '', ...x.aliases, ...x.primaryMuscles].some((s) => s.toLowerCase().includes(q)))
         .sort((a, b) => Number(b.favorite) - Number(a.favorite)),
     [library, q],
   );

@@ -41,11 +41,11 @@ describe('archived built-in exercises', () => {
     expect(await byCode(c, 'db_curl')).toBeTruthy();
   });
 
-  it('a built-in still cannot be edited, also not together with archiving', async () => {
+  it('a built-in still cannot be edited beyond its name, also not together with archiving', async () => {
     const c = await client();
     await c.get('/plans/current');
     const curl = await byCode(c, 'db_curl');
-    for (const body of [{ name: '改名' }, { name: '改名', archived: true }]) {
+    for (const body of [{ nameEn: 'x' }, { cues: ['x'], archived: true }, { name: '改名', measure: 'duration' }]) {
       const r = await c.patch(`/exercises/${curl.id}`, body);
       expect(r.status).toBe(422);
       expect(r.body.error).toBe('builtin');
@@ -59,7 +59,7 @@ describe('archived built-in exercises', () => {
     const curl = await byCode(c, 'db_curl');
     await c.patch(`/exercises/${curl.id}`, { archived: true });
     const exp = (await c.get('/backup/export')).body;
-    expect(exp.schemaVersion).toBe(6);
+    expect(exp.schemaVersion).toBe(7);
     expect(exp.data.exercise_hidden).toEqual([expect.objectContaining({ exercise_id: curl.id })]);
 
     await c.patch(`/exercises/${curl.id}`, { archived: false });

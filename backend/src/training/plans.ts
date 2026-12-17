@@ -427,15 +427,33 @@ async function setBuiltinArchived(env: Env, userId: string, exerciseId: string, 
   }
 }
 
+/** Built-ins are shared rows: the user's own name lives in exercise_names; the built-in name again removes it. */
+async function renameBuiltin(env: Env, userId: string, e: ExerciseRow, name: string, now: number) {
+  if (name === e.name) {
+    await env.DB.prepare('DELETE FROM exercise_names WHERE user_id = ? AND exercise_id = ?').bind(userId, e.id).run();
+    return;
+  }
+  const dup = (await loadExercises(env, userId)).find((x) => x.id !== e.id && x.archived_at === null && x.name === name);
+  if (dup) throw new HttpError(409, 'duplicate_name', `已有同名动作「${name}」`);
+  await env.DB.prepare(
+    `INSERT INTO exercise_names (id, user_id, exercise_id, name, updated_at) VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT (user_id, exercise_id) DO UPDATE SET name = excluded.name, updated_at = excluded.updated_at`,
+  )
+    .bind(crypto.randomUUID(), userId, e.id, name, now)
+    .run();
+}
+
 /**
- * Edits or archives a custom exercise; a built-in can only be archived (per user). Workouts keep their own snapshot
+ * Edits or archives a custom exercise; a built-in can only be renamed or archived (per user). Workouts keep their own snapshot
  * (name, load convention, comparison key), so history never changes. Referenced exercises are only archived, never deleted.
  */
 export async function patchExercise(env: Env, userId: string, id: string, p: Partial<ExerciseInput> & { archived?: boolean }, now: number) {
   const e = await ownOrBuiltin(env, userId, id);
   const { archived, ...rest } = p;
   if (e.user_id === null) {
-    if (Object.keys(rest).length) throw new HttpError(422, 'builtin', '内置动作不能修改，只能归档；可以新建自定义动作');
+    const { name, ...other } = rest;
+    if (Object.keys(other).length) throw new HttpError(422, 'builtin', '内置动作只能改名或归档；可以新建自定义动作');
+    if (name !== undefined) await renameBuiltin(env, userId, e, name, now);
     if (archived !== undefined) await setBuiltinArchived(env, userId, id, archived, now);
     return;
   }

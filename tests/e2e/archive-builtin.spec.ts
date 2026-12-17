@@ -36,7 +36,7 @@ test('内置动作: 归档 hides it from 动作库, 含已归档 shows it, 取�
   await page.goto(`/exercises/${ex.id}`);
   await expect(page.getByRole('heading', { name: '锤式弯举', level: 1 })).toBeVisible();
   await expect(page.getByRole('link', { name: '编辑' })).toHaveCount(0);
-  await expect(page.getByText(/内置动作不能编辑，可以归档/)).toBeVisible();
+  await expect(page.getByText(/内置动作可以改名和归档/)).toBeVisible();
   await page.getByRole('button', { name: '归档' }).click();
   await expect(page.getByText(/这个动作已归档/)).toBeVisible();
 

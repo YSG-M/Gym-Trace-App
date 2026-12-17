@@ -26,6 +26,8 @@ export type Exercise = {
   id: string;
   code: string;
   name: string;
+  /** Built-in's own name while the user has renamed it. */
+  originalName: string | null;
   nameEn: string | null;
   aliases: string[];
   primaryMuscles: string[];
@@ -53,7 +55,6 @@ export type ExerciseRecord = {
 export type PlanExercise = {
   id: string;
   slotCode: string;
-  replaceAny: boolean;
   exerciseId: string;
   exerciseName: string;
   weightMode: WeightMode;
@@ -258,6 +259,19 @@ export function fmtLoad(e: Pick<WorkoutExercise, 'weightMode' | 'scale'>, s: { w
   if (e.weightMode === 'bodyweight') return v === 0 ? '自重' : `+${fmtNum(v)}`;
   return fmtNum(v);
 }
+
+/** Bare load number for the 上次 column (no 档/辅助/kg); bodyweight without extra load is 0. */
+export function fmtPrevLoad(e: Pick<WorkoutExercise, 'weightMode' | 'scale'>, s: { weightKg: number | null; level: number | null; assistKg: number | null }): string {
+  const v = s[loadField(e).key];
+  if (v === null) return e.weightMode === 'bodyweight' ? '0' : '—';
+  return fmtNum(v);
+}
+
+/** 上次 cell: `8×9`, or `0·45秒` for timed exercises. */
+export const fmtPrev = (
+  e: Pick<WorkoutExercise, 'weightMode' | 'scale' | 'measure'>,
+  p: { weightKg: number | null; level: number | null; assistKg: number | null; reps: number | null; durationSec: number | null },
+) => (e.measure === 'duration' ? `${fmtPrevLoad(e, p)}·${p.durationSec ?? '—'}秒` : `${fmtPrevLoad(e, p)}×${p.reps ?? '—'}`);
 
 export const DAY_LABEL: Record<string, string> = { push: '推', pull: '拉', legs: '腿', rest: '休息', train: '训练' };
 

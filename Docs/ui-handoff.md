@@ -269,5 +269,106 @@ Codex: 390 / 320 / 1280 screenshots of 动作 (collapsed, one group open, during
 day collapsed). Claude: spec criteria 1–7 with Playwright (including the existing plans/media specs
 that open the library and plan days).
 
+## H07 (2026-12-17) Searchable exercise picker
+
+Spec: `Docs/features/workout-feedback-2026-12-17.md` **F4** (confirmed by the user 2026-12-17). The plan
+row 动作 dropdown only offered a few preset alternatives and the library has 100+ exercises; the user
+wants to switch to any exercise and find it quickly. One picker is used in two places (integrated by Claude):
+plan 编辑 modal (`PlanPage.tsx`, the 动作 field) and the live workout ⋯ menu 替换动作 (`ExerciseBlock.tsx`).
+
+### What Codex builds
+`frontend/src/components/ExercisePicker.tsx` (+ `ExercisePicker.module.css`), presentational only.
+Codex owns these two files. **Do not edit** `PlanPage.tsx` / `ExerciseBlock.tsx` / anything in `lib/`;
+Claude wires the picker in after your delivery (tell Claude if the surrounding markup needs changes).
+
+### Data contract (Claude, `frontend/src/lib/exercisePicker.ts`, already written)
+- `useExercisePicker(exercises, recommendedIds, currentId)` → `{ query, setQuery, groups, count }`.
+- `groups`: `{ key, label, items }[]`. No query: `key = 'recommended'` (「推荐替代」) first when present,
+  then body-part groups (`chest`, `back`, …, label 胸/背/…). With a query: one group `key = 'results'`
+  (「搜索结果」), or `[]` when nothing matches. Items are `PickerExercise` (`id`, `name`, `originalName`,
+  `nameEn`, `aliases`, `primaryMuscles`, `favorite`). Filtering and order are done; render as given.
+
+### Component props (fixed)
+```ts
+type Props = {
+  label: string;                 // field label, e.g. 动作 / 替换动作
+  exercises: PickerExercise[];   // full library; the hook filters
+  recommendedIds: string[];
+  currentId: string | null;      // the exercise in use now (excluded from the list)
+  currentName?: string;          // shown as the current value
+  selectedId?: string | null;    // a picked-but-not-saved choice (plan modal); show its name as the value
+  disabled?: boolean;
+  disabledReason?: string;       // e.g. 已有完成组，不能替换 — show it when disabled
+  onPick: (id: string) => void;
+};
+```
+Behaviour you decide visually: closed state shows the current/selected name; opening shows a search
+input (focused) and the groups, scrollable; picking calls `onPick` and closes; Esc / outside tap closes.
+It must work inside the existing `Modal` (plan) and inside the exercise card menu (workout), on 320–390px
+phones. Empty search result: 「没有匹配的动作」. Show `originalName` small under a renamed name if you like.
+
+### Hooks to add (contract for tests)
+- Trigger: `<button aria-haspopup="listbox" aria-expanded>` with accessible name `"<label>：<shown name>"`.
+- Search: `<input type="search" aria-label="搜索动作">`.
+- List: `role="listbox"` `aria-label="<label>"`, `data-testid="exercise-picker"`; groups
+  `role="group"` `aria-label="<group label>"` `data-group="<key>"`; each item `role="option"`
+  `data-exercise-id="<id>"`, accessible name starts with the exercise name.
+- Empty: element with text 没有匹配的动作.
+
+### Acceptance (H07)
+Codex: 390 / 320 screenshots — closed, open without query (推荐替代 + body parts), open with a query,
+no match, disabled with reason; `npm run check` passes. Claude: spec criteria 8–9 with Vitest/Playwright
+after integration.
+
+## H08 (2026-12-17) Rename built-in exercises
+
+Spec: `Docs/features/workout-feedback-2026-12-17.md` **F3** (confirmed 2026-12-17). Built-ins could only
+be archived; the user wants to give any exercise their own name, with the original shown underneath.
+API and logic are done (Claude).
+
+### What Codex builds
+- New `frontend/src/components/BuiltinRename.tsx` (+ `.module.css`): props
+  `{ exercise: Exercise; csrf: string; onSaved: (e: Exercise) => void }`. Inside, call
+  `useBuiltinRename(exercise, csrf, onSaved)` from `frontend/src/lib/exerciseRename.ts` (hook must be called
+  unconditionally, so it lives in this component, not in the page). It returns `canRename, renamed,
+  originalName, open, draft, busy, error, start(), cancel(), setDraft(), save(), restore()`.
+  Render nothing when `!canRename`. Closed: an 改名 action (and 恢复原名 when `renamed`). Open: a name
+  input (`maxLength` 30, value `draft`), 保存 / 取消, `error` shown.
+- `frontend/src/pages/ExercisesPage.tsx`, **only `ExerciseDetailPage`**: place `<BuiltinRename …/>` (e.g. in
+  the toolbar next to 归档; for built-ins only); under the title show 「原名：{e.originalName}」 when
+  `e.originalName` is set; change the built-in note to 「内置动作可以改名和归档；其他内容不能修改…」
+  (keep the archive explanation). Do not touch the list part or the filters (Claude edited line ~71).
+- Optional: show 原名 small in the 动作 list rows when renamed (list markup only).
+
+### Hooks to add (contract for tests)
+- Buttons with accessible names `改名`, `恢复原名`, `保存名称`, `取消改名`.
+- Name input `aria-label="新名称"`.
+- Original name line: element with `data-testid="original-name"`, text `原名：<name>`.
+- Error: `role="alert"` with the server/client message.
+
+### Acceptance (H08)
+Codex: 390 / 320 screenshots — built-in detail (not renamed), rename open, renamed (原名 shown), error
+(「已有同名动作…」); custom exercise detail unchanged; `npm run check`. Claude: spec criteria 4–6.
+
+## H09 (2026-12-17) Smoother orange → green page gradient
+
+User feedback (phone screenshot, 训练 home, 2026-12-17): in the middle between the two colours the gradient
+is too hard; a clear vertical dividing line is visible.
+
+Cause found by Claude: `--banner` in `frontend/src/styles/global.css:21` ramps orange → green over 0–50% of the
+width and then stops at `#00bf63` with flat green for the right half. The abrupt end of the ramp at 50% shows
+as a vertical edge (Mach band), stronger on a phone where 50% is ~195px. The vertical white fade
+(`--page-gradient`) is separate and not part of the complaint.
+
+### What Codex does
+Make the horizontal transition visually seamless (no visible line at any width 320–1280), keeping the same two
+end colours and overall look (orange on the left edge, green on the right). How (wider ramp, eased stops,
+different interpolation space, extra layer) is Codex's choice. Files: `frontend/src/styles/global.css`
+(`--banner` / `--page-gradient` only) and `WorkoutPage.module.css` only if needed. No logic, no hooks change.
+
+### Acceptance (H09)
+Codex (reduced 2026-12-17, user agreed: small change, light check): one after-screenshot of 训练 home at 390,
+no visible seam; `npm run check`. Claude: full e2e still passes (includes the earlier "gradient jump on expand" fix).
+
 ## Proposed hook changes
 (Codex writes here: hook, proposed change, reason. Claude answers below each one.)

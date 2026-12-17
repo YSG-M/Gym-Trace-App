@@ -1,0 +1,127 @@
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-1);
+  width: 100%;
+  color: var(--c-text);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.field button {
+  min-height: var(--touch);
+  cursor: pointer;
+}
+.trigger,
+.option,
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  width: 100%;
+  padding: var(--s-2) var(--s-3);
+  background: var(--c-surface);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.trigger {
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  font-size: 16px;
+  font-weight: 400;
+}
+.trigger svg {
+  flex: none;
+}
+.field .trigger:disabled {
+  background: var(--c-soft);
+  color: var(--c-text-2);
+  cursor: default;
+}
+.reason,
+.option small {
+  display: block;
+  font-size: var(--fs-small);
+  font-weight: 400;
+  color: var(--c-text-2);
+}
+.dialog {
+  width: min(448px, calc(100% - 32px));
+  max-width: none;
+  max-height: none;
+  margin: max(env(safe-area-inset-top), 6dvh) auto auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--c-surface);
+  color: var(--c-text);
+  font-size: var(--fs-body);
+  font-weight: 400;
+}
+.dialog::backdrop {
+  background: rgb(32 39 34 / 45%);
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  max-height: min(560px, 84dvh);
+  padding: var(--s-4);
+  gap: var(--s-3);
+}
+.toolbar {
+  display: flex;
+  gap: var(--s-2);
+}
+.toolbar input {
+  min-width: 0;
+  flex: 1;
+  font-size: 16px;
+  border: 1px solid var(--c-border);
+  background: var(--c-soft);
+  padding: 0 var(--s-3);
+  border-radius: var(--radius);
+}
+.toolbar button {
+  min-width: var(--touch);
+  border: none;
+  background: transparent;
+  font-weight: 600;
+}
+.list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.heading {
+  padding-block: var(--s-1);
+  border-radius: var(--s-2);
+  background: var(--c-soft);
+  color: var(--c-text-2);
+  font-weight: 600;
+  font-size: var(--fs-small);
+}
+.list [data-group='recommended'] .heading,
+.option[aria-selected='true'] {
+  color: var(--c-success);
+  background: var(--c-mint);
+}
+.option {
+  border: none;
+  font-weight: 500;
+}
+.option + .option {
+  border-top: 1px solid var(--c-border);
+}
+.option:focus-visible {
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .option:hover,
+  .trigger:enabled:hover {
+    background: var(--c-soft);
+  }
+}
+.empty {
+  padding: var(--s-6) 0;
+  text-align: center;
+  color: var(--c-text-2);
+}

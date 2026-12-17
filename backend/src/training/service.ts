@@ -227,6 +227,8 @@ export type ExerciseRow = {
   rec_min: number | null;
   rec_max: number | null;
   rec_rest_sec: number | null;
+  /** Built-in's own name while the user has renamed it (exercise_names); set by loadExercises only. */
+  original_name?: string | null;
 };
 
 export async function loadEquipment(env: Env, userId: string): Promise<Map<string, EquipRow>> {
@@ -236,15 +238,20 @@ export async function loadEquipment(env: Env, userId: string): Promise<Map<strin
 /**
  * The user's view of the exercise table: built-ins plus their own custom exercises. A built-in the user archived
  * (exercise_hidden) comes back with archived_at set, so every archived check treats it like an archived custom one.
+ * A built-in the user renamed (exercise_names) comes back with that name and original_name = the built-in name.
  */
 export async function loadExercises(env: Env, userId: string): Promise<ExerciseRow[]> {
   const r = await env.DB.prepare(
-    `SELECT e.*, h.hidden_at AS hidden_at FROM exercises e LEFT JOIN exercise_hidden h ON h.exercise_id = e.id AND h.user_id = ?1
+    `SELECT e.*, h.hidden_at AS hidden_at, n.name AS user_name FROM exercises e
+     LEFT JOIN exercise_hidden h ON h.exercise_id = e.id AND h.user_id = ?1
+     LEFT JOIN exercise_names n ON n.exercise_id = e.id AND n.user_id = ?1
      WHERE e.user_id IS NULL OR e.user_id = ?1 ORDER BY e.rowid`,
   )
     .bind(userId)
-    .all<ExerciseRow & { hidden_at: number | null }>();
-  return r.results.map(({ hidden_at, ...e }) => (e.user_id === null ? { ...e, archived_at: hidden_at } : e));
+    .all<ExerciseRow & { hidden_at: number | null; user_name: string | null }>();
+  return r.results.map(({ hidden_at, user_name, ...e }) =>
+    e.user_id === null ? { ...e, archived_at: hidden_at, name: user_name ?? e.name, original_name: user_name === null ? null : e.name } : e,
+  );
 }
 export const exerciseAvailable = (ex: ExerciseRow, eq: Map<string, EquipRow>) =>
   ex.archived_at === null &&
@@ -324,6 +331,7 @@ export function exerciseOut(e: ExerciseRow, eq: Map<string, EquipRow>, all: Map<
     id: e.id,
     code: e.code,
     name: e.name,
+    originalName: e.original_name ?? null,
     nameEn: lib?.nameEn ?? e.name_en,
     aliases: parse<string[]>(e.aliases, []),
     primaryMuscles: parse<string[]>(e.primary_muscles, []),
@@ -431,7 +439,6 @@ export async function getPlan(env: Env, userId: string, planId?: string): Promis
           return {
             id: x.id,
             slotCode: x.slot_code,
-            replaceAny: !slot, // user-added rows may switch to any available exercise
             exerciseId: ex.id,
             exerciseName: ex.name,
             weightMode: ex.weight_mode,
@@ -531,9 +538,8 @@ export async function patchPlanExercise(
   if (p.exerciseId !== undefined && p.exerciseId !== row.exercise_id) {
     const slot = slotByCode(row.slot_code);
     const target = exs.find((e) => e.id === p.exerciseId);
-    // Template slots allow their listed replacements; user-added rows (slot 'custom') allow any exercise.
-    const allowed = slot ? [slot.exercise, ...slot.alternatives] : null;
-    if (!target || target.archived_at !== null || (allowed && !allowed.includes(target.code))) throw new HttpError(422, 'not_allowed', '该动作不能替换到这个位置');
+    // Any exercise may take any row (user decision 2026-12-17); the slot's alternatives are only recommendations.
+    if (!target || target.archived_at !== null) throw new HttpError(422, 'not_allowed', '该动作不能替换到这个位置');
     if (!exerciseAvailable(target, await loadEquipment(env, userId))) {
       throw new HttpError(422, 'equipment_unavailable', '所需器械/能力未确认，请先在器械设置中启用');
     }

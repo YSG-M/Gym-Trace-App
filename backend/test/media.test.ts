@@ -291,7 +291,7 @@ describe('S06 backup', () => {
     const c = await client();
     await richAccount(c);
     const exp = (await c.get('/backup/export')).body;
-    expect(exp.schemaVersion).toBe(6);
+    expect(exp.schemaVersion).toBe(7);
     expect(exp.data.creators).toHaveLength(2);
     expect(exp.data.saved_videos).toHaveLength(1);
     expect(exp.data.video_exercise_links).toHaveLength(1);

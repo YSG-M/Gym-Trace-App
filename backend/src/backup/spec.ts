@@ -12,7 +12,8 @@ export const BACKUP_FORMAT = 'replog-backup';
 // v5 (S07 + kcal removal, 2026-12-16): drops daily_activity_overrides; equipment_profiles increment_g /
 // increment_level, workout_exercises.effort, settings show_progression. v4 files are upgraded on import.
 // v6 (2026-12-16): exercise_hidden = built-in exercises the user archived. v5 files are upgraded (none hidden).
-export const BACKUP_SCHEMA_VERSION = 6;
+// v7 (2026-12-17): exercise_names = the user's own names for built-in exercises. v6 files are upgraded (none).
+export const BACKUP_SCHEMA_VERSION = 7;
 /** Oldest backup version this build can upgrade and import. */
 export const MIN_SUPPORTED_VERSION = 1;
 export const MAX_BACKUP_BYTES = 8 * 1024 * 1024;
@@ -113,6 +114,10 @@ export const TABLES: TableSpec[] = [
   {
     table: 'exercise_hidden',
     cols: [id(), id('exercise_id'), int('hidden_at')],
+  },
+  {
+    table: 'exercise_names',
+    cols: [id(), id('exercise_id'), text('name'), int('updated_at')],
   },
   {
     table: 'plans',

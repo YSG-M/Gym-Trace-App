@@ -18,8 +18,7 @@
   --c-chart-2: #3764cf;
   --c-sky: #edf3ff;
   --c-banner-text: #101d18;
-  --banner: linear-gradient(90deg, #fe9f0f, #efa422 5%, #e1a92f 10%, #c1b041 20%,
-    #aeb448 25%, #9bb74e 30%, #87b954 35%, #6dbb59 40%, #4ebd5f 45%, #00bf63 50%);
+  --banner: linear-gradient(90deg in oklab, #fe9f0f, #00bf63);
   --fade-distance: 920px;
   --page-gradient:
     linear-gradient(180deg, transparent, #ffffff12 14%, #ffffff61 39%, #ffffffc9 68%, white) top / 100% var(--fade-distance) no-repeat,

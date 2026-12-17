@@ -228,7 +228,7 @@ describe('S05 templates and plans', () => {
     const pushUp = await exByCode(c, 'push_up');
     p = (await c.post(`/plans/${p.id}/days/${extra.id}/exercises`, { exerciseId: pushUp.id, targetSets: 4, repMin: 5, repMax: 20, restSec: 60 })).body;
     const row = p.days[3].exercises[0];
-    expect(row).toMatchObject({ exerciseName: '俯卧撑', replaceAny: true, targetSets: 4, repMin: 5, repMax: 20 });
+    expect(row).toMatchObject({ exerciseName: '俯卧撑', targetSets: 4, repMin: 5, repMax: 20 });
     const shrug = await exByCode(c, 'db_shrug');
     p = (await c.patch(`/plan-exercises/${row.id}`, { exerciseId: shrug.id })).body;
     expect(p.days[3].exercises[0].exerciseName).toBe('哑铃耸肩');
@@ -236,7 +236,10 @@ describe('S05 templates and plans', () => {
     p = (await c.del(`/plan-exercises/${p.days[3].exercises[0].id}`)).body;
     expect(p.days[3].exercises).toHaveLength(0);
     const fbPress = p.days[0].exercises.find((e: any) => e.slotCode === 'fb_b_press');
-    expect((await c.patch(`/plan-exercises/${fbPress.id}`, { exerciseId: shrug.id })).body.error).toBe('not_allowed'); // template slot: listed replacements only
+    // Template slot: any exercise is accepted (2026-12-17); switch away and back.
+    p = (await c.patch(`/plan-exercises/${fbPress.id}`, { exerciseId: shrug.id })).body;
+    expect(p.days[0].exercises.find((e: any) => e.id === fbPress.id).exerciseName).toBe('哑铃耸肩');
+    p = (await c.patch(`/plan-exercises/${fbPress.id}`, { exerciseId: fbPress.exerciseId })).body;
     p = (await c.patch(`/plan-exercises/${fbPress.id}`, { targetSets: 4, repMin: 6, repMax: 10 })).body;
 
     // Switch: the copy becomes current, PPL keeps its pointer.
@@ -357,7 +360,7 @@ describe('S05 custom, timed and archived exercises', () => {
     expect((await c.post('/exercises', customInput({ name: 'x', weightMode: 'machine_display' }))).body.error).toBe('invalid_mode');
     expect((await c.post('/exercises', customInput({ name: 'y', primaryMuscles: [] }))).status).toBe(400);
     const builtin = await exByCode(c, 'db_curl');
-    expect((await c.patch(`/exercises/${builtin.id}`, { name: '改' })).body.error).toBe('builtin');
+    expect((await c.patch(`/exercises/${builtin.id}`, { nameEn: 'x' })).body.error).toBe('builtin');
     expect((await c.put(`/exercises/${ex.id}/favorite`, { favorite: true })).body.favorite).toBe(true);
     expect((await c.put(`/exercises/${builtin.id}/favorite`, { favorite: true })).body.favorite).toBe(true);
     expect((await c.put(`/exercises/${builtin.id}/favorite`, { favorite: true })).status).toBe(200); // idempotent
@@ -458,7 +461,7 @@ describe('S05 backup', () => {
     const c = await client();
     await richAccount(c);
     const exp = (await c.get('/backup/export')).body;
-    expect(exp.schemaVersion).toBe(6);
+    expect(exp.schemaVersion).toBe(7);
     expect(exp.data.exercise_favorites).toHaveLength(1);
     expect(exp.data.exercises[0]).toMatchObject({ measure: 'reps', name_en: 'DB Bent-over Row' });
     expect(exp.data.plan_days.some((d: any) => d.cardio_target_sec === 900 && d.cardio_type === 'treadmill_walk')).toBe(true);
@@ -500,7 +503,7 @@ describe('S05 backup', () => {
     for (const r of v1.data.workout_sets) delete r.duration_sec;
     const pv = await c.post('/backup/import/preview', { backup: v1 });
     expect(pv.status, JSON.stringify(pv.body)).toBe(200);
-    expect(pv.body.schemaVersion).toBe(6); // upgraded v1 → v2 → v3 → v4 → v5 → v6
+    expect(pv.body.schemaVersion).toBe(7); // upgraded v1 → v2 → v3 → v4 → v5 → v6
     const r = await c.post('/backup/import', { confirm: true, backup: v1 });
     expect(r.status, JSON.stringify(r.body)).toBe(200);
     c.setEpoch(r.body.epoch);

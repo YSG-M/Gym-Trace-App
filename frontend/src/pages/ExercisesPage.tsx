@@ -2,6 +2,7 @@ import { Plus, Star } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { Alert } from '../components/Alert';
+import { BuiltinRename } from '../components/BuiltinRename';
 import { ExerciseGroups } from '../components/ExerciseGroups';
 import { Button } from '../components/Button';
 import { Teaching } from '../components/Teaching';
@@ -68,7 +69,7 @@ export function ExercisesPage() {
   const shown = useMemo(() => {
     const k = q.trim().toLowerCase();
     return all
-      .filter((e) => !k || [e.name, e.nameEn ?? '', ...e.aliases].some((s) => s.toLowerCase().includes(k)))
+      .filter((e) => !k || [e.name, e.originalName ?? '', e.nameEn ?? '', ...e.aliases].some((s) => s.toLowerCase().includes(k)))
       .filter((e) => !muscle || e.primaryMuscles.includes(muscle) || e.secondaryMuscles.includes(muscle))
       .filter((e) => !equip || (e.equipmentName ?? '徒手') === equip)
       .filter((e) => !fav || e.favorite)
@@ -189,10 +190,12 @@ export function ExerciseDetailPage() {
           <h1 className={styles.title}>{e.name}</h1>
           <FavButton e={e} csrf={csrf} onChange={setE} />
         </div>
+        {e.originalName && <p className={x.original} data-testid="original-name">原名：{e.originalName}</p>}
         <p className={styles.sub}>
           {[e.nameEn, e.aliases.length ? `又名 ${e.aliases.join('、')}` : null].filter(Boolean).join(' · ')}
         </p>
       </header>
+      {!e.custom && <BuiltinRename exercise={e} csrf={csrf} onSaved={setE} />}
       {e.archived ? <Alert>这个动作已归档：历史记录仍保留，但不能再加入计划或训练。</Alert> : !e.available ? <Alert>所需器械或能力未确认，暂不能使用。可在「计划 → 器械设置」确认后启用。</Alert> : null}
       {actionError ? <Alert>{actionError}</Alert> : null}
       <div className={styles.panel}>
@@ -310,7 +313,7 @@ export function ExerciseDetailPage() {
           {e.archived ? '取消归档' : '归档'}
         </Button>
       </div>
-      {e.custom ? null : <p className={x.meta}>内置动作不能编辑，可以归档：归档后不在动作库列表里显示，也不能加入计划，记录保留，随时可取消归档。</p>}
+      {e.custom ? null : <p className={x.meta}>内置动作可以改名和归档；其他内容不能修改。归档后不在动作库列表里显示，也不能加入计划，记录保留，随时可取消归档。</p>}
     </div>
   );
 }

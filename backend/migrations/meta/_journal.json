@@ -71,6 +71,13 @@
       "when": 1797410835202,
       "tag": "0009_hidden_builtin_exercises",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1797473978081,
+      "tag": "0010_builtin_exercise_names",
+      "breakpoints": true
     }
   ]
 }

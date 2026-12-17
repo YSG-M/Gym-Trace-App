@@ -1,0 +1,37 @@
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.actions > [role='alert'] {
+  flex-basis: 100%;
+}
+.editor {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  background: var(--c-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+.editor label {
+  display: grid;
+  gap: var(--s-2);
+  font-weight: 600;
+  min-width: 0;
+}
+.editor input {
+  min-width: 0;
+  min-height: var(--touch);
+  padding: 0 var(--s-3);
+  color: var(--c-text);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+}
+.editor button {
+  flex: 1;
+}

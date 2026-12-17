@@ -117,9 +117,10 @@ describe('default PPL plan and equipment', () => {
     expect(incline.available).toBe(false);
     const denied = await c.patch(`/plan-exercises/${fly.id}`, { exerciseId: incline.exerciseId });
     expect(denied.status).toBe(422);
-    // A slot cannot take an unrelated exercise.
+    // Since 2026-12-17 a slot may take any available exercise (alternatives are only recommendations); switch back.
     const curl = day(p, 'pull').exercises.find((e: any) => e.exerciseName === '哑铃弯举');
-    expect((await c.patch(`/plan-exercises/${fly.id}`, { exerciseId: curl.exerciseId })).status).toBe(422);
+    expect((await c.patch(`/plan-exercises/${fly.id}`, { exerciseId: curl.exerciseId })).status).toBe(200);
+    expect((await c.patch(`/plan-exercises/${fly.id}`, { exerciseId: fly.exerciseId })).status).toBe(200);
 
     const bench = await equipment(c, 'adjustable_bench');
     expect((await c.patch(`/equipment/${bench.id}`, { available: true })).status).toBe(200);
